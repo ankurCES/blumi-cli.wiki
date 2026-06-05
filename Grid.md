@@ -10,6 +10,11 @@ back. Run a fleet of machines as one — and when compute is expensive, none of 
 > distributed **`blumi loop`** all work today. Every result is tagged with the machine that ran it.
 
 <p align="center">
+  <img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/diagrams/grid-flow.gif" alt="Animated network flow of grid task execution: blugo to orchestrator to peers and back" width="860"><br>
+  <em>Grid task execution — a task from <strong>blugo</strong> fans out across the grid and the results return, tagged by machine.</em>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/grid-desk.jpg" alt="blumi running at once across a MacBook Air, an ultrawide, a Linux laptop, and a foldable phone" width="820">
 </p>
 
@@ -85,6 +90,17 @@ curl -H "Authorization: Bearer <token>" http://<node-ip>:7777/api/grid/peers
 ```
 
 `GET /api/grid/metrics` aggregates each peer's live node metrics (tasks + tokens) for the same view.
+
+## How a turn flows
+
+The TUI, web UI, and blugo are all renderers of one **UI-agnostic core**: a turn flows
+**Command → session actor → tools → grid**, and streams back as **Events** that re-render every
+surface. `grid_dispatch` (and the deterministic `/api/grid/delegate`) are just tools/endpoints that
+hand a prompt to the grid client.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/diagrams/tui-architecture.png" alt="blumi TUI architecture and request/response process flow" width="900">
+</p>
 
 ## Delegating work across the grid
 
