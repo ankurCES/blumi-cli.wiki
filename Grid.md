@@ -15,7 +15,7 @@ back. Run a fleet of machines as one — and when compute is expensive, none of 
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/grid-desk.jpg" alt="blumi running at once across a MacBook Air, an ultrawide, a Linux laptop, and a foldable phone" width="820">
+  <img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/grid-desk.jpg" alt="blumi running at once across a MacBook Air, a MacBook Pro, a Linux laptop, and a foldable phone" width="820">
 </p>
 
 ## Trust model
