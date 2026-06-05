@@ -28,8 +28,11 @@ show up automatically.
   **thinking mascot**.
 - **Approval / clarify / plan** cards — approve tools (once / session / deny) right from the phone.
 - **Sessions** — new / resume; transcript auto-refreshes after each turn (+ pull-to-refresh).
-- **Control center** — model, persona, theme, YOLO, and tabs for Status, Tasks, Usage, Skills,
-  Memory, and **Voice**.
+- **Control center** — model, persona, theme, YOLO, and tabs for Status, Tasks, **Grid**, Usage,
+  Skills, Memory, and **Voice**.
+- **Grid** — delegate a task across your LAN [grid](Grid) right from the phone: pick *all peers* or
+  one, type a task, and get each machine's result back (hostname + output + latency). It's a direct
+  dispatch, so it works on **any model** — no tool-calling required. See [Grid](Grid).
 - **Voice** — TTS (ElevenLabs / OpenAI) and mic→text (Whisper). See [Voice](Voice).
 
 ## Install a build
