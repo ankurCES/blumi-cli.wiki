@@ -8,6 +8,7 @@
 - [Mobile App (blugo)](Mobile-App)
 - [Grid (distributed)](Grid)
 - [Grid Demo](Grid-Demo)
+- [Memory & Knowledge](Memory-and-Knowledge)
 - [Voice](Voice)
 - [Self-Management](Self-Management)
 - [Development](Development)

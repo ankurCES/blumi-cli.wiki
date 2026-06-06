@@ -14,6 +14,7 @@ a terminal UI, a web UI, and a phone app — all driven by one shared session/ev
 | Configure providers / keys / models | [Configuration](Configuration) |
 | Drive blumi from your phone | [Gateway](Gateway) → [Mobile App](Mobile-App) |
 | Run several machines as one fleet | [Grid (distributed)](Grid) |
+| Give blumi memory + understand your code | [Memory & Knowledge](Memory-and-Knowledge) |
 | Talk to / hear blumi (voice) | [Voice](Voice) |
 | Let the agent edit/rebuild itself | [Self-Management](Self-Management) |
 | Hack on blumi | [Development](Development) |
