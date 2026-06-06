@@ -65,6 +65,12 @@ A minimal `settings.json`:
 - **`voice`** — see [Voice](Voice).
 - **`grid`** — see [Grid](Grid).
 - **`brain`** — local-LLM approval reviewer (`off` / `advisory` / `auto`).
+- **`acceleration`** — GPU/accelerator mode for the bundled embedder (`auto` / `cpu` / `apple` /
+  `cuda`). See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
+- **`heal`** — self-healing & evolution (reflex recovery budget, failure→fix learning, autonomy).
+  See [Self-Management → Self-healing](Self-Management#self-healing--evolution).
+- **`embeddings`** / **`memory`** / **`knowledge`** — local embeddings, semantic memory, and the
+  code knowledge base. See [Memory & Knowledge](Memory-and-Knowledge).
 - **`mcp_servers`**, **`lsp_servers`**, **`gateway`** (messaging bots), **`git`** (commit identity).
 
 ## Auto-continue (token budget)

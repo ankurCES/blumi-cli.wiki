@@ -45,6 +45,23 @@ cargo install --path crates/blumi --locked --features docker,ssh,lsp
 - `ssh` — run tools on a remote host over SSH
 - `lsp` — the code-intel LSP tool
 
+### GPU / embeddings builds
+
+The bundled ONNX embedder (used by memory + code search) is **Apple-default and opt-in elsewhere**:
+
+- **macOS (Apple Silicon)** — the GPU embedder (**CoreML**) is **on by default**; nothing to add.
+- **NVIDIA / Linux** — opt in via the installer:
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/ankurCES/blumi-cli/main/install.sh | BLUMI_CUDA=1 sh
+  ```
+  …or from source: `cargo install --path crates/blumi --locked --features gpu-cuda`. The installer
+  auto-detects an NVIDIA GPU, ships the ONNX Runtime `.so` next to the binary, verifies it loads, and
+  **falls back to a lean build** if anything's off.
+- **`local-embeddings`** — the CPU ONNX embedder on a non-Apple host (without it, memory + code search
+  use FTS5 keyword search). Most NVIDIA users are better off keeping blumi lean and running **Ollama**
+  for GPU LLM + embeddings — see
+  [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
+
 ## External tools
 
 blumi shells out to a few common tools when present (all optional):

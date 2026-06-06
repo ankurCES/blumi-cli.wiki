@@ -89,7 +89,23 @@ curl -H "Authorization: Bearer <token>" http://<node-ip>:7777/api/grid/peers
 }
 ```
 
-`GET /api/grid/metrics` aggregates each peer's live node metrics (tasks + tokens) for the same view.
+`GET /api/grid/metrics` aggregates each peer's live node metrics (tasks + tokens + **accelerator**)
+for the same view, with a **strongest peer** summary.
+
+## GPU-aware embedding offload
+
+Each node reports its **accelerator** in `/api/grid/metrics` and the grid ranks a strongest peer
+(**CUDA > Apple CoreML > CPU**). A CPU-only node can put that to work: set
+
+```json
+"embeddings": { "backend": "grid" }
+```
+
+and it **offloads embedding to the strongest GPU peer** via a secret-authed `POST /api/grid/embed`
+(the same `X-Blumi-Grid` trust as the rest of the grid), with a TTL-cached peer choice and a
+**local/FTS5 fallback** when no peer is up. So a lean Linux box can ride a Mac (CoreML) or CUDA peer
+for vectors without building the heavy embedder locally. See
+[Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 
 ## How a turn flows
 

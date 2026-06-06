@@ -29,6 +29,19 @@ blumi --persona reviewer run "audit src/auth.rs"
 - `enter` send · `/` command palette · `^p` palette · `tab` focus · `esc` nav
 - `^b` toggle rails · `^y` YOLO (auto-approve) · `^c` quit
 - Slash: `/help /model /persona /theme /memory /usage /tasks /yolo /compact /undo /sessions /new /resume /quit`
+- More slash: `/open-workspace` · `/heal` · `/accel` · `/grid` · `/autocontinue <n>`
+
+### Workspaces, healing & hardware (TUI)
+
+- **`/open-workspace`** — a file-browser popup to open any folder as a workspace. `↑/↓` move,
+  `→` enter a folder, `←`/backspace go up, **space** opens the highlighted folder (keep browsing),
+  **enter** opens + closes, `esc` cancels. Git repos are flagged; opened folders appear in the left
+  **workspace** pane and are remembered as recents.
+- **`/heal`** — a self-healing summary: recovery / evolution / proposal counts + recent items.
+  See [Self-Management → Self-healing](Self-Management#self-healing--evolution).
+- **`/accel`** — the active accelerator (Apple CoreML / NVIDIA CUDA / CPU) for this node.
+  See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
+- **`/grid`** — live grid metrics (peers, tasks, tokens, strongest accelerator).
 
 ## Task board + autonomous loop
 
@@ -53,6 +66,7 @@ On a [grid](Grid) it can hand tasks off to peers.
 | `blumi skills` | Manage the bundled SKILL.md library + your own → [Self-Management](Self-Management) |
 | `blumi mcp` | Manage MCP servers (defaults + a catalog) |
 | `blumi gateway` | Run as a messaging bot (Telegram/Discord/Slack/WhatsApp) |
+| `blumi accel` | Inspect the GPU/accelerator: `detect` / `status` / `doctor` → [GPU acceleration](Memory-and-Knowledge#gpu-acceleration) |
 
 ## Global flags
 

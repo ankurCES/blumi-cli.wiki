@@ -35,6 +35,34 @@
 - **A node vanished after changing the secret** — its `grid_id` changed; restart all nodes with
   the same secret (identity is set at startup).
 
+## GPU / accelerators
+
+- **A Linux build froze / OOM'd the machine.** Older builds release-linked the heavy ONNX embedder by
+  default. It's now **Apple-default + opt-in elsewhere**, so a plain Linux install is lean (FTS5) and
+  doesn't do that multi-GB native link. Only `BLUMI_CUDA=1` / `--features gpu-cuda` pulls it in.
+- **`error while loading shared libraries: libonnxruntime.so`** (CUDA build). CUDA's ONNX Runtime is
+  a *shared* lib; a plain `cargo install` copies only the binary. The installer's `BLUMI_CUDA=1` path
+  ships the `.so` next to the binary, **verifies `blumi --version` loads, and auto-falls back to a
+  lean build** if it can't. Re-run the current `install.sh`; if you don't need the in-process GPU
+  embedder, use the lean build and run **Ollama** for GPU LLM + embeddings instead.
+- **CUDA build error: "When using `download-binaries`, a TLS feature must be configured."** A
+  non-`--locked` resolve floated `ort-sys` to a broken release. blumi pins `ort-sys = =2.0.0-rc.9`
+  and the installer uses `--locked` on the CUDA path — reinstall with the current `install.sh`.
+- **Which accelerator is active?** `blumi accel doctor` (also `/accel` in the TUI, the Status tab in
+  blugo). On Apple Silicon CoreML is on by default; elsewhere it's CPU unless you opted into CUDA.
+  Setting `acceleration.mode = "cuda"` on a CPU build degrades to CPU with a warning. See
+  [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
+
+## Self-healing
+
+- **Turn it off.** `heal.enabled = false` disables recovery entirely; `heal.evolve = "off"` keeps
+  recovery + learning but stops any self-modification. See
+  [Self-Management](Self-Management#self-healing--evolution).
+- **Inspect it.** `/heal` in the TUI or `GET /api/heal` on the gateway shows recent recoveries,
+  learned fixes, and evolution proposals.
+- **A fix didn't get reused.** Learned fixes are `agent`-namespace memories — recall + diffusion need
+  the same prerequisites as any memory (embeddings or FTS5 fallback; grid up for cross-node sharing).
+
 ## Build / CI
 
 - **CI red on `cargo fmt`** — run `cargo fmt --all` and commit.

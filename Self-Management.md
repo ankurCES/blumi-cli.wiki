@@ -38,6 +38,51 @@ The always-on gateway is supervised: launchd `KeepAlive` (macOS) and systemd `Re
 (Linux) **auto-restart it on crash**. That's crash recovery for free — see [Gateway](Gateway).
 For a wedged-but-alive session, a reload (above) rebuilds it without losing the conversation.
 
+## Self-healing & evolution
+
+Beyond crash recovery, blumi treats **reliability as a bounded control problem** (after the
+[self-healing-orchestrators paper](https://arxiv.org/abs/2606.01416)) and turns repeated failures
+into durable improvements — wired into the failure taxonomy and the
+[semantic memory](Memory-and-Knowledge#semantic-long-term-memory-rag).
+
+- **Reflex recovery.** A failed tool result is **classified** (bad args, state conflict, crash,
+  empty) and gets a **budgeted, targeted** recovery action — re-read-then-retry, an argument fix from
+  the tool's hint, narrow-the-query, or escalate. Only **idempotent** (read-only) tools auto-retry;
+  mutating tools (Bash, FileWrite, …) escalate rather than blind-retry. It composes with the
+  doom-loop guard, and each attempt emits an observability trace (`⚕ self-heal …` inline in the TUI).
+- **Learns from failures.** A successful recovery is stored as a **failure→fix episode** in the
+  `agent` memory namespace, so it **diffuses across the [grid](Grid)**; a similar future failure
+  **recalls the known fix** and injects it as trailing guidance. Paths/secrets are redacted first.
+- **Evolves.** Recurring failure clusters are mined (on the gateway sweep) into **auto-written
+  recovery skills** (low-risk, with a notice — via the same `manage_skill` actuator above); anything
+  risky — config / providers / secrets / deletes — raises an **approval** instead. The audit trail is
+  kept as `evolution` memories.
+- **Confirmed.** With `heal.verify` on, a recovery is marked *verified* only when the retried tool
+  actually **succeeds on a later step** (ground truth, not just "a fix was suggested"), and the fix
+  that worked has its utility reinforced.
+
+**Configure it** (`~/.blumi/settings.json`; defaults shown):
+
+```json
+"heal": {
+  "enabled": true,
+  "recovery_budget": 2,
+  "verify": false,
+  "learn": true,
+  "evolve": "auto",
+  "redact_paths": true
+}
+```
+
+- **`evolve`** — `"auto"` (apply low-risk skills automatically, with a notice) · `"propose"` (mine +
+  always ask) · `"off"` (kill switch: still recover & learn, but never self-modify).
+- **`recovery_budget`** max recovery attempts per turn · **`verify`** require cross-step success ·
+  **`learn`** write failure→fix episodes · **`redact_paths`** scrub paths/secrets before storage ·
+  **`enabled`** master switch.
+
+**See it:** the TUI **`/heal`** overlay (recovery / evolution / proposal counts + recent items), the
+inline `⚕ self-heal` traces, the blugo **Heal** tab, or `GET /api/heal` on the gateway.
+
 ## Safety
 
 - Config writes are validated + atomic (temp file → rename), mode `0600`.

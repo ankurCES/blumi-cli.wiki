@@ -19,6 +19,8 @@ native code knowledge base — plus how to configure, drive, and test each.
 | **SEDM governance** | Dedup on write, utility scoring, consolidation/eviction | automatic |
 | **Cross-peer diffusion** | Spreads worth-sharing memories across the grid | automatic (grid + `diffuse`) |
 | **Code knowledge base** | Index a repo; hybrid vector/FTS5 code search | `blumi knowledge`, `code_search`/`code_retrieve`, blugo **Code** tab |
+| **[GPU acceleration](#gpu-acceleration)** | Runs the bundled embedder on Apple CoreML / NVIDIA CUDA when present | automatic · `blumi accel doctor` · `/accel` |
+| **[Self-healing](Self-Management#self-healing--evolution)** | Classifies tool failures → budgeted recovery; learns failure→fix episodes | automatic · `heal` config · `/heal` |
 
 Everything is **on by default**. The first memory/knowledge operation downloads the embedding model
 (~130 MB, `bge-small-en-v1.5`) once into `~/.blumi/models`; after that it runs fully offline. If a
@@ -130,6 +132,43 @@ list/remove sources, and search code with file:line + snippet result cards.
 
 ---
 
+## GPU acceleration
+
+All in-process numeric work is the **bundled embedder** (the ONNX `bge-small-en-v1.5` model behind
+memory and code search) — blumi never runs an LLM in-process. blumi runs that embedder on the GPU
+when one is detected and falls back to CPU otherwise. `blumi accel doctor` prints exactly what's
+detected and how to wire more.
+
+| Accelerator | How | Notes |
+|---|---|---|
+| **Apple CoreML / Metal** | On by default on Apple Silicon — no flag | baked into the ONNX Runtime blumi already downloads (≈zero extra binary size) |
+| **NVIDIA CUDA** | Opt-in: `curl … \| BLUMI_CUDA=1 sh`, or `cargo install --features gpu-cuda` | ships `libonnxruntime.so` next to the binary; installer verifies it loads, else falls back to a lean build |
+| **CPU** | Automatic fallback everywhere | the lean default on Linux/Windows/CI (FTS5 keyword search) |
+
+```bash
+blumi accel detect     # the chosen accelerator on one line (apple-coreml | cuda | cpu)
+blumi accel status     # detection + the embedder's active execution provider + backends
+blumi accel doctor     # full report + copy-paste setup hints (local GPU server / CUDA)
+```
+
+- **The bigger GPU win is the LLM, not the embedder.** Since blumi is BYOK and runs no model
+  in-process, point a provider at a **local GPU server** — the `ollama`, `local-mlx`, and `local-cuda`
+  presets ship in config. On Linux/NVIDIA this is the recommended path: a lean blumi + **Ollama** for
+  the LLM *and* GPU embeddings, with no fragile native linking.
+- **Grid-aware offload.** Every node reports its accelerator in `/api/grid/metrics` (strongest =
+  CUDA > Apple CoreML > CPU). A CPU node can set `embeddings.backend = "grid"` to **offload embedding
+  to the strongest GPU peer** (secret-authed `POST /api/grid/embed`) with a local/FTS5 fallback — so a
+  lean Linux box rides a Mac/CUDA peer for vectors. See [Grid → GPU-aware embedding
+  offload](Grid#gpu-aware-embedding-offload). The active accelerator shows in the TUI (`/accel`),
+  `/api/status`, and the blugo Status/Grid panels.
+
+> The heavy embedder build is **Apple-default and opt-in elsewhere**, so a plain Linux/CI install
+> stays lean and never does a multi-GB native link unless you ask for GPU (`BLUMI_CUDA=1` /
+> `--features gpu-cuda`). Mismatch (e.g. `acceleration.mode = "cuda"` on a CPU build) degrades to CPU
+> with a loud warning — `blumi accel doctor` shows the compiled features.
+
+---
+
 ## Configuration
 
 In `~/.blumi/settings.json` (every field shown is the default — omit to keep it):
@@ -154,12 +193,30 @@ In `~/.blumi/settings.json` (every field shown is the default — omit to keep i
     "enabled": true,
     "max_file_kb": 256,
     "exclude": []
+  },
+  "acceleration": {
+    "mode": "auto"
+  },
+  "heal": {
+    "enabled": true,
+    "recovery_budget": 2,
+    "verify": false,
+    "learn": true,
+    "evolve": "auto",
+    "redact_paths": true
   }
 }
 ```
 
 - **`embeddings.backend`** — `local` (bundled ONNX model, fully offline), `openai` (a configured
-  OpenAI-compatible `/embeddings` endpoint, e.g. Ollama/llama.cpp/cloud), or `grid` (offload to a peer).
+  OpenAI-compatible `/embeddings` endpoint, e.g. Ollama/llama.cpp/cloud), or `grid` (offload to the
+  strongest GPU peer via `POST /api/grid/embed`, with a local/FTS5 fallback — see
+  [GPU acceleration](#gpu-acceleration)).
+- **`acceleration.mode`** — `auto` (detect), `cpu`, `apple` (CoreML/Metal), or `cuda` for the bundled
+  embedder. See [GPU acceleration](#gpu-acceleration).
+- **`heal`** — self-healing reflex recovery + failure→fix learning + evolution; learned fixes are
+  stored as `agent`-namespace memories (so they diffuse). See
+  [Self-Management → Self-healing](Self-Management#self-healing--evolution).
 - **Lean / constrained install:** set `embeddings.enabled = false` to skip the model entirely — memory
   and code search then run on FTS5 keyword matching, no download.
 
