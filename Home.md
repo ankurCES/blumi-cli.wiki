@@ -6,6 +6,8 @@ gateway, the **blugo** phone app, and the distributed grid.
 blumi is a local-first, provider-agnostic agentic coding companion: one Rust core, three faces —
 a terminal UI, a web UI, and a phone app — all driven by one shared session/event stream.
 
+> ⭐ **Enjoying blumi?** [Star it on GitHub](https://github.com/ankurCES/blumi-cli) — it helps others find the project.
+
 ## Pick your setup
 
 | You want to… | Start here |
