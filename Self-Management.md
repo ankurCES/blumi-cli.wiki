@@ -224,6 +224,9 @@ cover the interactive turn *you* started in that client):
 - **Browser in-tab alert** — when a turn finishes while the web tab is **backgrounded**, blumi flashes
   the page title, badges the favicon, plays a short ping, and drops a click-to-focus toast. It stays
   silent while the tab is focused, so it never interrupts active use.
+- **blugo phone notification** — the [blugo](Mobile) app fires a heads-up **local notification** when a
+  turn finishes while the app is backgrounded. Android 13+ asks for the notification permission on first
+  launch; deny it and this is simply a no-op.
 
 > The server-side channels (desktop / bot / Web Push) are what reach you for **background** runs
 > (`blumi loop`, always-on discovery), which execute off-session; the in-tab/phone surfaces cover the
