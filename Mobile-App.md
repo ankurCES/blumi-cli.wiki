@@ -4,9 +4,26 @@
 [`blumi serve`](Gateway) gateway over your LAN. It's built for the Pixel 9 Pro Fold (single-pane
 in portrait, multi-pane unfolded) but runs on any modern Android device.
 
-| Chat · markdown & code | Approvals · thinking | Control center |
-|---|---|---|
-| ![chat](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-chat.png) | ![approval](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-approval.png) | ![control](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-control.png) |
+| Welcome · interactive grid | Chat · streaming | Control center | Command palette |
+|---|---|---|---|
+| ![welcome grid diagram](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-grid.png) | ![chat](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-chat.png) | ![control](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-control.png) | ![command palette](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-palette.png) |
+
+The whole app rides one **design system** (Living-Rose tokens + a reusable widget kit), so every
+screen shares a consistent, animated look — gradient wordmarks, accent-bordered chat bubbles,
+status colors, pressable cards, and reduced-motion-aware transitions.
+
+## Welcome screen — your grid at a glance
+
+The welcome screen is an **interactive network diagram** of your blumi grid (drawn natively, no
+WebView): **this device** is the hub at the center, your **saved** gateways orbit it on gradient
+spokes, and **auto-discovered** (mDNS) gateways appear as **dashed/dotted** nodes with a ＋ badge. A
+radar sweep animates while it scans the LAN.
+
+- **Tap a saved node** → **Connect** · **Edit** · **Delete** (the forget button sits on the side).
+- **Tap a dashed (discovered) node** → a connect sheet with the **password auto-focused**; the name,
+  host, and port are pre-filled from discovery.
+- **＋ Add** → add a gateway by IP (`host:port`).
+- A saved gateway whose token went stale prompts for the password again on connect.
 
 ## Connect to a gateway
 
@@ -15,15 +32,19 @@ in portrait, multi-pane unfolded) but runs on any modern Android device.
    blumi serve pair
    blumi serve install --host <LAN-ip>
    ```
-2. Open blugo. It auto-discovers gateways on your Wi-Fi (mDNS) under **"on your network"** — tap
-   one, or **add by IP** (`host:port`).
+2. Open blugo. Saved + discovered gateways appear as nodes on the welcome diagram — tap a node to
+   connect, or **＋** to add one by IP (`host:port`).
 3. Enter the gateway password. Done — the same session is live in the TUI, web UI, and phone.
 
 You can **save multiple gateways by name** and switch between them; discovered-but-unsaved ones
-show up automatically.
+appear automatically as dashed nodes.
 
 ## What's inside
 
+- An **interactive grid welcome diagram** (above) — connect, edit, forget, or add gateways by
+  tapping nodes.
+- A `/` **command palette** (also from the composer) for quick actions: new session, compact,
+  undo, YOLO, control center, speak last reply, switch gateway.
 - Streaming chat with **markdown + syntax-highlighted code**, tool cards, and the animated
   **thinking mascot**.
 - **Approval / clarify / plan** cards — approve tools (once / session / deny) right from the phone.
