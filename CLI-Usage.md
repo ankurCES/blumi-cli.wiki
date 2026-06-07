@@ -29,7 +29,7 @@ blumi --persona reviewer run "audit src/auth.rs"
 - `enter` send · `/` command palette · `^p` palette · `tab` focus · `esc` nav
 - `^b` toggle rails · `^y` YOLO (auto-approve) · `^c` quit
 - Slash: `/help /model /persona /theme /memory /usage /tasks /yolo /compact /undo /sessions /new /resume /quit`
-- More slash: `/open-workspace` · `/new-workspace` · `/clone-workspace` · `/heal` · `/route` · `/discoveries` · `/accel` · `/grid`
+- More slash: `/open-workspace` · `/new-workspace` · `/clone-workspace` · `/heal` · `/route` · `/discoveries` · `/memories` · `/knowledge` · `/accel` · `/grid`
 
 ### Workspaces, cost, autonomy & hardware (TUI)
 
@@ -46,6 +46,12 @@ blumi --persona reviewer run "audit src/auth.rs"
   [Self-Management → Cost-aware routing](Self-Management#cost-aware-routing).
 - **`/discoveries`** — tasks the always-on pass proposed (and where reports land). See
   [Self-Management → Always-on discovery](Self-Management#always-on-discovery).
+- **`/memories`** — browse semantic long-term memory: per-entry namespace / kind / utility /
+  hit-count, with pinned entries marked ★. Read-only (the web Control Center edits them). Distinct
+  from **`/memory`**, which views the MEMORY.md / USER.md files. See
+  [Memory & Knowledge](Memory-and-Knowledge#semantic-long-term-memory-rag).
+- **`/knowledge`** — the code knowledge base: indexed files / symbols / vectors + per-source counts.
+  See [Memory & Knowledge](Memory-and-Knowledge).
 - **`/accel`** — the active accelerator (Apple CoreML / NVIDIA CUDA / CPU) for this node.
   See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 - **`/grid`** — live grid metrics (peers, tasks, tokens, strongest accelerator).
