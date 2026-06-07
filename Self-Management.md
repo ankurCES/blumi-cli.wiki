@@ -145,27 +145,50 @@ the TUI **`/discoveries`** overlay.
 
 ## Lifecycle hooks
 
-Claude-Code-style extension points. **v1 implements `UserPromptSubmit`:** when you submit a prompt,
-blumi runs your configured shell commands and injects each command's **stdout as background context**
-for that turn. The prompt is piped to the hook's stdin, the command runs in the workspace, and its
-output lands as a cache-safe trailing message (never the cached system prefix). Use it to stamp every
-turn with live context — current git branch, active ticket, deploy status, a lint summary, etc.
+Claude-Code-style extension points. Two events are wired: **`user_prompt_submit`** (inject context)
+and **`pre_tool_use`** (block a tool call).
+
+### `user_prompt_submit` — inject turn context
+
+When you submit a prompt, blumi runs your configured shell commands and injects each command's
+**stdout as background context** for that turn. The prompt is piped to the hook's stdin, the command
+runs in the workspace, and its output lands as a cache-safe trailing message (never the cached system
+prefix). Use it to stamp every turn with live context — current git branch, active ticket, deploy
+status, a lint summary, etc.
+
+### `pre_tool_use` — gate tool calls
+
+Before a tool runs, matching hooks receive a `{"tool": "...", "input": {...}}` JSON payload on stdin.
+**Exit non-zero to block the call** (the hook's stderr/stdout becomes the denial reason the agent
+sees); exit zero to fall through to your normal [permissions](Configuration) policy. A hook runs
+**ahead of policy**, so it can veto even an auto-allowed tool. Use it for guardrails — forbid
+`rm -rf`, block writes outside a path, require a clean working tree before a deploy, etc.
+
+- **`matcher`** filters by tool name (substring match; empty = every tool). E.g. `"matcher": "Bash"`
+  only gates shell commands.
+- **Fail-open on infra errors:** if the hook can't be spawned or **times out**, the call is *allowed*
+  — a broken guardrail can't brick the agent. Only an explicit **non-zero exit** blocks.
 
 ```json
 "hooks": {
   "user_prompt_submit": [
     { "command": "git branch --show-current", "timeout_secs": 5 },
     { "command": "cat .blumi/context.md" }
+  ],
+  "pre_tool_use": [
+    { "command": "jq -e '.input.command | test(\"rm -rf\")|not' >/dev/null", "matcher": "Bash" }
   ]
 }
 ```
 
 Hooks are **trusted** — they're your own commands from `settings.json` (the same trust model as cron),
 so blumi runs them as written. Each is bounded by `timeout_secs` (default 10s) so a hung hook can't
-stall a turn; a hook that times out or exits non-zero is simply skipped.
+stall a turn. A `user_prompt_submit` hook that times out or exits non-zero is simply skipped; a
+`pre_tool_use` hook fails *open* (allows) on a spawn error or timeout, and blocks only on a clean
+non-zero exit.
 
-> `pre_tool_use` (a hook that can **block** a tool call) is reserved in the config but **not yet
-> wired** — the tool-blocking path lands in a later, security-reviewed pass.
+> Hooks are read when the session is built, so a freshly added hook takes effect on the next
+> **`reload_self`** / restart. The agent can add its own hooks via `self_config` + `reload_self`.
 
 ## Safety
 
