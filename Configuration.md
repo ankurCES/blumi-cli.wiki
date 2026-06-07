@@ -71,6 +71,9 @@ A minimal `settings.json`:
 - **`always_on`** — proactive discovery: `enabled`, `autonomy` (`off`/`propose`/`auto`),
   `cadence_secs`, rate-limit + caps. Off by default. See
   [Self-Management → Always-on discovery](Self-Management#always-on-discovery).
+- **`hooks`** — lifecycle hooks: `user_prompt_submit` shell commands inject their stdout
+  as turn context. Off by default. See
+  [Self-Management → Lifecycle hooks](Self-Management#lifecycle-hooks).
 - **`acceleration`** — GPU/accelerator mode for the bundled embedder (`auto` / `cpu` / `apple` /
   `cuda`). See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 - **`heal`** — self-healing & evolution (reflex recovery budget, failure→fix learning, autonomy).

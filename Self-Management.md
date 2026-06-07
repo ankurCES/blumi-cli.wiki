@@ -143,6 +143,30 @@ and lands a **markdown report** in `~/.blumi/reports/` plus an `agent`-namespace
 **See it:** `blumi serve status` (an `always-on:` line), `GET /api/always-on` (recent + reports), or
 the TUI **`/discoveries`** overlay.
 
+## Lifecycle hooks
+
+Claude-Code-style extension points. **v1 implements `UserPromptSubmit`:** when you submit a prompt,
+blumi runs your configured shell commands and injects each command's **stdout as background context**
+for that turn. The prompt is piped to the hook's stdin, the command runs in the workspace, and its
+output lands as a cache-safe trailing message (never the cached system prefix). Use it to stamp every
+turn with live context — current git branch, active ticket, deploy status, a lint summary, etc.
+
+```json
+"hooks": {
+  "user_prompt_submit": [
+    { "command": "git branch --show-current", "timeout_secs": 5 },
+    { "command": "cat .blumi/context.md" }
+  ]
+}
+```
+
+Hooks are **trusted** — they're your own commands from `settings.json` (the same trust model as cron),
+so blumi runs them as written. Each is bounded by `timeout_secs` (default 10s) so a hung hook can't
+stall a turn; a hook that times out or exits non-zero is simply skipped.
+
+> `pre_tool_use` (a hook that can **block** a tool call) is reserved in the config but **not yet
+> wired** — the tool-blocking path lands in a later, security-reviewed pass.
+
 ## Safety
 
 - Config writes are validated + atomic (temp file → rename), mode `0600`.
