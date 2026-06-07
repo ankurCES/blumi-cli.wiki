@@ -13,3 +13,4 @@
 - [Self-Management](Self-Management)
 - [Development](Development)
 - [Troubleshooting](Troubleshooting)
+- [FAQ](FAQ)

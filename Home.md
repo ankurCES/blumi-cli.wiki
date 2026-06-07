@@ -65,6 +65,7 @@ New here? **[Installation](Installation) → [Configuration](Configuration) → 
 | ✨ | **[Self-Management](Self-Management)** | Self-edited config/skills, routing, hooks, notifications, self-healing |
 | 🛠️ | **[Development](Development)** | Architecture + hacking on blumi |
 | 🩹 | **[Troubleshooting](Troubleshooting)** | When something's off |
+| ❓ | **[FAQ](FAQ)** | Why blumi & how it works — for decision-makers and developers |
 
 ## 💡 What blumi can do
 
@@ -96,7 +97,7 @@ New here? **[Installation](Installation) → [Configuration](Configuration) → 
 <div align="center">
 <br>
 
-**[Install](Installation)** · **[Configure](Configuration)** · **[CLI](CLI-Usage)** · **[Gateway](Gateway)** · **[Mobile](Mobile-App)** · **[Grid](Grid)** · **[Memory](Memory-and-Knowledge)** · **[Voice](Voice)** · **[Self-Management](Self-Management)**
+**[Install](Installation)** · **[Configure](Configuration)** · **[CLI](CLI-Usage)** · **[Gateway](Gateway)** · **[Mobile](Mobile-App)** · **[Grid](Grid)** · **[Memory](Memory-and-Knowledge)** · **[Voice](Voice)** · **[Self-Management](Self-Management)** · **[FAQ](FAQ)**
 
 <sub>Made with 🌸 — Apache-2.0 · <a href="https://github.com/ankurCES/blumi-cli">github.com/ankurCES/blumi-cli</a></sub>
 
