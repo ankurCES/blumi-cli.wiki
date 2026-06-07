@@ -75,6 +75,11 @@ A minimal `settings.json`:
   as turn context; `pre_tool_use` commands can **block** a tool call by exiting non-zero
   (with a `matcher` to scope by tool). Off by default. See
   [Self-Management → Lifecycle hooks](Self-Management#lifecycle-hooks).
+- **`notify`** — completion notifications when an autonomous run (`blumi loop` /
+  always-on discovery) finishes: `desktop` (OS notification) and `bot`
+  (`{transport,target}` to a Telegram/Discord/Slack/WhatsApp gateway), gated by `on`.
+  Off by default. See
+  [Self-Management → Completion notifications](Self-Management#completion-notifications).
 - **`acceleration`** — GPU/accelerator mode for the bundled embedder (`auto` / `cpu` / `apple` /
   `cuda`). See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 - **`heal`** — self-healing & evolution (reflex recovery budget, failure→fix learning, autonomy).

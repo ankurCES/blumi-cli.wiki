@@ -190,6 +190,34 @@ non-zero exit.
 > Hooks are read when the session is built, so a freshly added hook takes effect on the next
 > **`reload_self`** / restart. The agent can add its own hooks via `self_config` + `reload_self`.
 
+## Completion notifications
+
+When an autonomous run finishes — `blumi loop` or an always-on discovery pass — blumi can fan out a
+short alert so you don't have to babysit it. **Off by default.** It's split into two kinds of channel:
+
+**Server-side push** (reaches you with no app open), configured under `notify`:
+
+- **Desktop** — an OS notification on the box blumi runs on (macOS `osascript`, Linux `notify-send`).
+- **Gateway bot** — a proactive message to one of your configured [gateway](Configuration) bots
+  (Telegram / Discord / Slack / WhatsApp), reusing that transport's credentials. You just pick the
+  transport + destination.
+
+```json
+"notify": {
+  "enabled": true,
+  "on": ["loop", "discovery"],         // which completions fire (also: "turn"); empty = loop+discovery
+  "desktop": true,
+  "bot": { "transport": "telegram", "target": "123456789" },
+  "web_push": false
+}
+```
+
+- **`target`** is a Telegram chat id, Discord channel id, Slack channel, or WhatsApp recipient phone.
+- A half-configured bot (missing token/target) is a silent no-op, never an error. Every channel is
+  best-effort — a failure is logged, never fatal to the run.
+- `blumi loop --notify` still fires a **one-off desktop** notification for that run even when `notify`
+  is off — handy for a quick foreground run.
+
 ## Safety
 
 - Config writes are validated + atomic (temp file → rename), mode `0600`.
