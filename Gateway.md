@@ -67,4 +67,33 @@ blumi serve run --host 10.0.0.61 --port 7777
 ```
 Runs in the terminal (Ctrl+C to stop) — handy for watching logs while you connect the app.
 
+## Messaging-bot gateway (`blumi gateway`)
+
+Distinct from `blumi serve` (which serves blugo + the browser UI), **`blumi gateway`** runs blumi as a
+chat bot on **Telegram / Discord / Slack / WhatsApp**. It now has the **same service lifecycle** as
+`serve`:
+
+```
+blumi gateway run        # run every configured transport in the foreground
+blumi gateway install    # install as a background service (launchd/systemd) + auto-start
+blumi gateway uninstall  # remove the service
+blumi gateway start      # start it
+blumi gateway stop       # stop it
+blumi gateway status     # service state + configured transports
+```
+
+- **`run` / `install` launch every *configured* transport at once** — a transport counts as configured
+  once its token(s) are set under [`gateway.*`](Configuration). So set `gateway.telegram.token` (etc.)
+  first, then `blumi gateway install`.
+- Auto-starts at login and **restarts on crash/reboot** (launchd `KeepAlive` / systemd
+  `Restart=always`), exactly like `serve`. Service name: `com.blumi.gateway` (macOS) / `blumi-gateway`
+  (Linux). Logs: `~/.blumi/gateway.log`.
+- The single-transport commands (`blumi gateway telegram`, `blumi gateway discord`, …) still run **one**
+  bot in the foreground — handy for a first test.
+
+> ⚠ Run only **one** instance per bot token. Telegram allows a single long-poll consumer, so **stop any
+> foreground `blumi gateway telegram` before installing the service** (two at once = repeated
+> `409 Conflict`). After a `curl … install.sh` upgrade, `blumi gateway start` (or
+> `launchctl kickstart -k gui/$(id -u)/com.blumi.gateway`) restarts the service on the new binary.
+
 See also: [Grid (distributed)](Grid) to link several gateways, and [Troubleshooting](Troubleshooting).
