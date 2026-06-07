@@ -12,6 +12,13 @@ The whole app rides one **design system** (Living-Rose tokens + a reusable widge
 screen shares a consistent, animated look — gradient wordmarks, accent-bordered chat bubbles,
 status colors, pressable cards, and reduced-motion-aware transitions.
 
+When the agent calls a gated tool (and YOLO is off), an inline **permission card** appears —
+**Allow once**, **Allow session**, or **Deny**, right from the phone (safe commands like `echo`
+auto-approve; writes and dangerous commands are gated):
+
+<img src="https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-approval.png" alt="blugo permission card — Allow once / Allow session / Deny for a FileWrite" width="280">
+
+
 ## Welcome screen — your grid at a glance
 
 The welcome screen is an **interactive network diagram** of your blumi grid (drawn natively, no
