@@ -201,6 +201,12 @@ short alert so you don't have to babysit it. **Off by default.** It's split into
 - **Gateway bot** — a proactive message to one of your configured [gateway](Configuration) bots
   (Telegram / Discord / Slack / WhatsApp), reusing that transport's credentials. You just pick the
   transport + destination.
+- **Browser Web Push** (`web_push: true`) — push to subscribed browsers via VAPID. Each browser opts
+  in with the **Enable** button in the web Control Center (Discovery tab); blumi keeps the VAPID
+  keypair + subscriptions in `~/.blumi/push.json`. ⚠️ Browser Web Push only works from a **secure
+  context** — HTTPS or `http://localhost` — so a browser loading the gateway over a plain-HTTP LAN IP
+  can't subscribe, and the **Enable** button explains why. It lights up once you put the gateway
+  behind TLS (or open it on `localhost`).
 
 ```json
 "notify": {
@@ -208,7 +214,7 @@ short alert so you don't have to babysit it. **Off by default.** It's split into
   "on": ["loop", "discovery"],         // which completions fire (also: "turn"); empty = loop+discovery
   "desktop": true,
   "bot": { "transport": "telegram", "target": "123456789" },
-  "web_push": false
+  "web_push": true
 }
 ```
 

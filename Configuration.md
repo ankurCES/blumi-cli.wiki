@@ -76,9 +76,9 @@ A minimal `settings.json`:
   (with a `matcher` to scope by tool). Off by default. See
   [Self-Management → Lifecycle hooks](Self-Management#lifecycle-hooks).
 - **`notify`** — completion notifications when an autonomous run (`blumi loop` /
-  always-on discovery) finishes: `desktop` (OS notification) and `bot`
-  (`{transport,target}` to a Telegram/Discord/Slack/WhatsApp gateway), gated by `on`.
-  Off by default. See
+  always-on discovery) finishes: `desktop` (OS notification), `bot`
+  (`{transport,target}` to a Telegram/Discord/Slack/WhatsApp gateway), and `web_push`
+  (browser Web Push, secure-context only), gated by `on`. Off by default. See
   [Self-Management → Completion notifications](Self-Management#completion-notifications).
 - **`acceleration`** — GPU/accelerator mode for the bundled embedder (`auto` / `cpu` / `apple` /
   `cuda`). See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
