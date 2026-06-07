@@ -218,6 +218,17 @@ short alert so you don't have to babysit it. **Off by default.** It's split into
 - `blumi loop --notify` still fires a **one-off desktop** notification for that run even when `notify`
   is off — handy for a quick foreground run.
 
+**Live-stream surfaces** (no config — they ride the event stream a client is already watching, so they
+cover the interactive turn *you* started in that client):
+
+- **Browser in-tab alert** — when a turn finishes while the web tab is **backgrounded**, blumi flashes
+  the page title, badges the favicon, plays a short ping, and drops a click-to-focus toast. It stays
+  silent while the tab is focused, so it never interrupts active use.
+
+> The server-side channels (desktop / bot / Web Push) are what reach you for **background** runs
+> (`blumi loop`, always-on discovery), which execute off-session; the in-tab/phone surfaces cover the
+> turn you kicked off and then walked away from.
+
 ## Safety
 
 - Config writes are validated + atomic (temp file → rename), mode `0600`.
