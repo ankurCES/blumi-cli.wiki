@@ -93,7 +93,10 @@ blumi gateway status     # service state + configured transports
 
 > ⚠ Run only **one** instance per bot token. Telegram allows a single long-poll consumer, so **stop any
 > foreground `blumi gateway telegram` before installing the service** (two at once = repeated
-> `409 Conflict`). After a `curl … install.sh` upgrade, `blumi gateway start` (or
+> `409 Conflict`). If a duplicate ever creeps in (e.g. the same token configured on two grid nodes),
+> blumi now **logs a loud `409 Conflict` warning** to `~/.blumi/gateway.log` — `grep -i conflict
+> ~/.blumi/gateway.log` to spot a stray bot — instead of silently double-replying. After a
+> `curl … install.sh` upgrade, `blumi gateway start` (or
 > `launchctl kickstart -k gui/$(id -u)/com.blumi.gateway`) restarts the service on the new binary.
 
 See also: [Grid (distributed)](Grid) to link several gateways, and [Troubleshooting](Troubleshooting).
