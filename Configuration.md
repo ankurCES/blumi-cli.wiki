@@ -87,6 +87,9 @@ A minimal `settings.json`:
 - **`embeddings`** / **`memory`** / **`knowledge`** — local embeddings, semantic memory, and the
   code knowledge base. See [Memory & Knowledge](Memory-and-Knowledge).
 - **`mcp_servers`**, **`lsp_servers`**, **`gateway`** (messaging bots), **`git`** (commit identity).
+  - Under **`gateway.telegram`**: `token` (from @BotFather), `allowed_chats` (empty = serve
+    anyone), and **`voice`** — transcribe inbound voice notes + speak replies, **off by default**
+    (opt in with `"voice": true`; also needs `voice.*` configured).
 
 ## Auto-continue (token budget)
 
