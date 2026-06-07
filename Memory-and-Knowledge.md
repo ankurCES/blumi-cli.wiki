@@ -64,6 +64,30 @@ degrades to FTS5 keyword recall.
 > Tip: phrasing decides the namespace. "Remember **about me**: I prefer dark mode" → `user` (private).
 > "Remember this **project** convention: …" → `agent`/`project` (shareable across the grid).
 
+### White-box memory (view · pin · edit · delete)
+
+Memory isn't a black box: you can inspect and curate **individual entries**, not just the
+MEMORY.md/USER.md files. Each entry shows its namespace, kind, utility, hit count, origin, and
+timestamps.
+
+- **Pin** an entry to protect it — pinned entries are **exempt from eviction + consolidation**, so a
+  critical decision never drifts or gets merged away.
+- **Edit** an entry's text — blumi **re-embeds** it (and keeps the FTS5 index in sync), so search stays
+  correct.
+- **Delete** an entry outright (its vector + graph edges go too).
+
+Drive it from the Web UI's **Memory** tab, or the API (behind the gateway password):
+
+```
+POST /api/memory/list     {"namespace":"agent","status":"active","limit":200}
+POST /api/memory/pin      {"id":123,"pinned":true}
+POST /api/memory/update   {"id":123,"text":"corrected fact"}
+POST /api/memory/delete   {"id":123}
+```
+
+Editing or pinning a `user`-namespace entry stays **local** — it never changes what crosses the grid
+(diffusion still excludes `user%` and ignores `pinned`).
+
 ---
 
 ## SEDM — self-evolving, distributed memory

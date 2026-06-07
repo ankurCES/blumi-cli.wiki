@@ -83,6 +83,66 @@ into durable improvements — wired into the failure taxonomy and the
 **See it:** the TUI **`/heal`** overlay (recovery / evolution / proposal counts + recent items), the
 inline `⚕ self-heal` traces, the blugo **Heal** tab, or `GET /api/heal` on the gateway.
 
+## Cost-aware routing
+
+Per turn, blumi can pick a difficulty **tier** and route to a **light vs flagship** model — simple,
+mechanical work doesn't have to burn the flagship's price. **Off by default.** The mechanism is
+**hybrid**: a fast, zero-cost heuristic (prompt length, tool count, iteration depth, keyword hints)
+decides most turns, and only *ambiguous* turns consult a small local **judge** model (which fails safe
+to the cheap tier — an unreachable judge never silently upgrades you).
+
+- Delegated **sub-agents default to the cheap tier** (`router.subagent_tier`), so investigation/fan-out
+  is cheap while the main agent stays sharp.
+- Model swaps are **prompt-cache-safe**: blumi only changes the model when the tier actually changes,
+  and on a long turn it escalates Light→Heavy on deep iterations but never demotes mid-turn.
+- On a [grid](Grid), `router.prefer_grid_light` can run the light tier on a **peer's local model** (free).
+
+```json
+"router": {
+  "mode": "hybrid",                         // off | heuristic | hybrid | judge
+  "light": { "provider": "", "model": "claude-haiku-4-5" },
+  "heavy": { "provider": "", "model": "claude-opus-4-5" },
+  "judge": { "provider": "", "model": "" }, // empty = reuse brain.*, then llm.*
+  "subagent_tier": "light",                 // light | heavy | inherit
+  "prefer_grid_light": false
+}
+```
+
+**See it:** the TUI **`/route`** overlay (per-tier turns/tokens + **`$ saved`** vs all-heavy) or
+`GET /api/route`. `/route off|heuristic|hybrid|judge` switches the mode live. Empty tier
+`provider`/`model` reuse the active `llm.*`. (Cost is estimated from each model's list price; local /
+unpriced models show as free.)
+
+## Always-on discovery
+
+When you step away, blumi can keep finding *what's worth doing*. With it enabled, the always-on
+gateway periodically runs a **read-only** discovery pass that surfaces candidate tasks for the
+workspace, adds them to the [task board](CLI-Usage#task-board--autonomous-loop) as `Discovered:` todos,
+and lands a **markdown report** in `~/.blumi/reports/` plus an `agent`-namespace `discovery` memory.
+**Off by default.**
+
+```json
+"always_on": {
+  "enabled": true,
+  "autonomy": "propose",     // off | propose | auto
+  "cadence_secs": 900,
+  "min_interval_secs": 300,  // rate-limit floor
+  "skip_if_todos": 1,        // skip while the board already has todos
+  "max_open_discoveries": 5,
+  "max_per_pass": 3
+}
+```
+
+- **Safe by design:** the pass runs one **bounded** turn with `yolo = false`, so approval-requiring
+  (mutating) tools are *denied* — it can read + reason but not change anything. It's gated by cadence +
+  rate-limit + a board-busy check + an open-discovery cap, and stored text is path/secret-redacted.
+- **`propose`** adds Todo tasks + a report (you run them). **`auto`** is reserved for autonomously
+  running *low-risk* discoveries in an isolated git worktree/snapshot — a planned follow-up; today it
+  behaves like `propose`.
+
+**See it:** `blumi serve status` (an `always-on:` line), `GET /api/always-on` (recent + reports), or
+the TUI **`/discoveries`** overlay.
+
 ## Safety
 
 - Config writes are validated + atomic (temp file → rename), mode `0600`.

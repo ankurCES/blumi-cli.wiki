@@ -29,9 +29,9 @@ blumi --persona reviewer run "audit src/auth.rs"
 - `enter` send · `/` command palette · `^p` palette · `tab` focus · `esc` nav
 - `^b` toggle rails · `^y` YOLO (auto-approve) · `^c` quit
 - Slash: `/help /model /persona /theme /memory /usage /tasks /yolo /compact /undo /sessions /new /resume /quit`
-- More slash: `/open-workspace` · `/heal` · `/accel` · `/grid` · `/autocontinue <n>`
+- More slash: `/open-workspace` · `/heal` · `/route` · `/discoveries` · `/accel` · `/grid` · `/autocontinue <n>`
 
-### Workspaces, healing & hardware (TUI)
+### Workspaces, cost, autonomy & hardware (TUI)
 
 - **`/open-workspace`** — a file-browser popup to open any folder as a workspace. `↑/↓` move,
   `→` enter a folder, `←`/backspace go up, **space** opens the highlighted folder (keep browsing),
@@ -39,6 +39,11 @@ blumi --persona reviewer run "audit src/auth.rs"
   **workspace** pane and are remembered as recents.
 - **`/heal`** — a self-healing summary: recovery / evolution / proposal counts + recent items.
   See [Self-Management → Self-healing](Self-Management#self-healing--evolution).
+- **`/route`** — cost-aware routing: per-tier counts + `$ saved` vs all-heavy.
+  `/route off|heuristic|hybrid|judge` switches the mode live. See
+  [Self-Management → Cost-aware routing](Self-Management#cost-aware-routing).
+- **`/discoveries`** — tasks the always-on pass proposed (and where reports land). See
+  [Self-Management → Always-on discovery](Self-Management#always-on-discovery).
 - **`/accel`** — the active accelerator (Apple CoreML / NVIDIA CUDA / CPU) for this node.
   See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 - **`/grid`** — live grid metrics (peers, tasks, tokens, strongest accelerator).

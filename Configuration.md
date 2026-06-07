@@ -65,6 +65,12 @@ A minimal `settings.json`:
 - **`voice`** — see [Voice](Voice).
 - **`grid`** — see [Grid](Grid).
 - **`brain`** — local-LLM approval reviewer (`off` / `advisory` / `auto`).
+- **`router`** — cost-aware model routing: `mode` (`off`/`heuristic`/`hybrid`/`judge`), `light`/`heavy`
+  tier provider+model, `subagent_tier`, `prefer_grid_light`. Off by default. See
+  [Self-Management → Cost-aware routing](Self-Management#cost-aware-routing).
+- **`always_on`** — proactive discovery: `enabled`, `autonomy` (`off`/`propose`/`auto`),
+  `cadence_secs`, rate-limit + caps. Off by default. See
+  [Self-Management → Always-on discovery](Self-Management#always-on-discovery).
 - **`acceleration`** — GPU/accelerator mode for the bundled embedder (`auto` / `cpu` / `apple` /
   `cuda`). See [Memory & Knowledge → GPU acceleration](Memory-and-Knowledge#gpu-acceleration).
 - **`heal`** — self-healing & evolution (reflex recovery budget, failure→fix learning, autonomy).
