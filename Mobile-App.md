@@ -62,6 +62,48 @@ appear automatically as dashed nodes.
   one, type a task, and get each machine's result back (hostname + output + latency). It's a direct
   dispatch, so it works on **any model** — no tool-calling required. See [Grid](Grid).
 - **Voice** — TTS (ElevenLabs / OpenAI) and mic→text (Whisper). See [Voice](Voice).
+- **Dispatch** — a Telegram-style inbox: one isolated quick-chat thread per node + a **Broadcast**
+  channel, with **push notifications** so you can fire-and-forget and get the reply back. See below.
+
+## Dispatch — chat each node, get a push back
+
+**Dispatch** is a lightweight inbox for talking to your nodes without babysitting a session. Open it
+from the **Dispatch** icon on any screen, or from a node's **Dispatch** action on the welcome diagram.
+
+| Inbox | Thread + push | Broadcast · all nodes |
+|---|---|---|
+| ![dispatch inbox](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-dispatch.png) | ![dispatch thread with push](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-dispatch-thread.png) | ![broadcast](https://raw.githubusercontent.com/ankurCES/blumi-cli/main/docs/screenshots/app-dispatch-broadcast.png) |
+
+- **A row per node.** Each saved gateway gets its own dispatch thread — an **isolated session**
+  (stable id `dispatch`) that's separate from the workbench chat you see in HomeShell, so dispatching
+  never disturbs whatever you're doing in the main session (and vice-versa). The same thread is live
+  whether you reach it from the inbox or a tapped push.
+- **Fire-and-forget with push.** Send a message, background the app, and when the node finishes its
+  turn a **push notification** lands with a preview of the reply. Tap it to jump straight into that
+  node's thread.
+- **Broadcast.** The top **Broadcast** row fans **one** message to **every** saved gateway at once and
+  shows each node's reply in its own card (with a per-node timeout, so one offline node can't block the
+  rest). Great for "say OK", "what branch are you on?", or a quick health-check across the grid.
+
+### Push setup (zero-config on LAN)
+
+Push is **on by default** and needs no settings in the app. To enable backgrounded delivery, drop a
+**Firebase service account** on each gateway machine:
+
+```sh
+# on the gateway (the machine running `blumi serve`)
+cp your-firebase-adminsdk.json ~/.blumi/fcm-service-account.json
+chmod 600 ~/.blumi/fcm-service-account.json
+```
+
+That's it — the gateway auto-detects the file and starts sending turn-complete pushes via **FCM HTTP
+v1** (the project id is read from the file; registered device tokens are pruned automatically when they
+go stale). Without the file the gateway is a **silent no-op** — dispatch still works in-app, you just
+don't get backgrounded pushes. See [Configuration](Configuration#push-notifications-fcm) for details.
+
+> Push is **Android-only** for now. The app build needs its own
+> `android/app/google-services.json` (gitignored); without it the app still builds and falls back to
+> local notifications. Neither the service account nor `google-services.json` is ever committed.
 
 ## Install a build
 

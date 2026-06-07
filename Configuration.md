@@ -357,6 +357,32 @@ default.** See [Self-Management → Always-on discovery](Self-Management#always-
 Pings you when `blumi loop` / discovery finishes. **Off by default.** See
 [Self-Management → Completion notifications](Self-Management#completion-notifications).
 
+## Push notifications (FCM)
+
+The [blugo](Mobile-App#dispatch--chat-each-node-get-a-push-back) phone app's **Dispatch** feature
+gets a push when a node finishes a turn. This is **not** a config-file setting — it's enabled by
+**file presence alone**, so it's zero-config and independent of the `notify` block above (it never
+adds desktop/bot noise).
+
+**To turn push on, drop a Firebase service account on the gateway machine:**
+
+```sh
+cp your-firebase-adminsdk.json ~/.blumi/fcm-service-account.json
+chmod 600 ~/.blumi/fcm-service-account.json
+```
+
+- The gateway auto-detects the file and sends turn-complete pushes via **FCM HTTP v1** (a short-lived
+  OAuth token is minted from the service account and cached in-process). The `project_id` is read from
+  the file — nothing else to configure.
+- Device tokens are stored at `~/.blumi/fcm.json` (the app registers them on connect) and are pruned
+  automatically when FCM reports them stale (HTTP 404 / `UNREGISTERED`).
+- **No file = silent no-op.** Dispatch still works in-app; you just don't get backgrounded pushes.
+- **Never commit the service account** (or the app's `google-services.json`) — both are gitignored.
+  The private key stays at `~/.blumi/fcm-service-account.json` (chmod 600) and never enters git.
+
+> Optional override: set `notify.fcm.service_account_path` (and `notify.fcm.project_id`) if you keep
+> the file somewhere other than `~/.blumi/fcm-service-account.json`. Push is **Android-only** today.
+
 ## `hooks` — lifecycle hooks
 
 ```json
