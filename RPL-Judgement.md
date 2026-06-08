@@ -77,6 +77,12 @@ the cheap path and executes normally.
 > undeclared side effect is reviewed anyway and its predicted risk is **floored to the threshold** —
 > never recorded as "safe".
 
+> **Code-graph fan-in.** When the
+> [code graph](Memory-and-Knowledge#structural-code-graph-opt-in) is built and
+> `knowledge.graph.rpl_impact` is on, editing a heavily-referenced file adds its incoming-reference
+> count to the severity — so changing a high-fan-in symbol is likelier to face review. No-op when the
+> graph isn't available.
+
 ### 2. Adversarial LLM-as-a-judge ("Porfiry")
 
 The surviving plan is submitted to **Porfiry** (`agent.rs::rpl_porfiry`) — a focused LLM call whose

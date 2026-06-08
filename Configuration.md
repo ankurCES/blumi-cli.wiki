@@ -109,6 +109,7 @@ change the model, set `llm.model` (or run `blumi login`, or pass `--model` for a
   "max_iterations": 25,             // tool steps allowed per turn
   "max_auto_continue": 12,          // self-continue rounds when a turn hits the step cap (0 = off)
   "max_auto_continue_tokens": 400000, // token ceiling for one auto-continue run (0 = no cap)
+  "wake_on_rollover": true,         // a context rollover (compaction) refreshes the token budget so a long task keeps going
   "max_local_agents": 4             // max concurrent local sub-agents (overflow → grid or queue)
 }
 ```
@@ -261,7 +262,13 @@ See [Memory & Knowledge](Memory-and-Knowledge).
 "knowledge": {
   "enabled": true,
   "max_file_kb": 256,               // skip files larger than this when indexing
-  "exclude": ["target", "node_modules", ".git", "dist"]
+  "exclude": ["target", "node_modules", ".git", "dist"],
+  "graph": {
+    "mode": "lite",                 // off | lite | structural (structural needs the `code-graph` build feature)
+    "resolve_imports": true,        // resolve use/import when building structural edges
+    "max_edges_per_symbol": 64,     // fan-out cap (0 = uncapped)
+    "rpl_impact": true              // feed a file's code-graph fan-in into the RPL blast radius
+  }
 }
 ```
 

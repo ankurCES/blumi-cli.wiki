@@ -157,6 +157,18 @@ FTS5 first for exact/symbol precision, vector fill for semantic recall). Indexin
 and diff-aware** — re-running only touches changed files (by SHA). Symbol extraction is lightweight
 (per-language, no external grammars), and asset/binary files (svg, images, lockfiles…) are skipped.
 
+### Structural code graph (opt-in)
+
+By default the graph is **Tier-0**: edges are name co-occurrence (a symbol's body mentions another
+symbol's name). Build with **`--features code-graph`** and set **`knowledge.graph.mode = "structural"`**
+to parse with **tree-sitter** instead — declarations gain a scope-qualified name / parent / signature,
+and references resolve into **typed edges** (`call` / `type` / `implements` / `contains`, marked
+*resolved* when unambiguous). That makes `code_graph impact <symbol>` a precise **change blast
+radius**, and (when `knowledge.graph.rpl_impact` is on) feeds the [RPL](RPL-Judgement) blast radius so
+editing a heavily-referenced file faces tighter review. Currently **Rust**; more languages are rolling
+out. The default build stays native-lite (regex symbols, no C grammars); `code_graph` still works over
+the lite edges, just less precisely.
+
 ### CLI — `blumi knowledge`
 
 ```bash
@@ -172,6 +184,10 @@ blumi knowledge remove <source>            # drop an indexed source
 - `code_search` — find relevant functions/types/code by meaning or keywords; returns file:line +
   snippet. Use it to locate where something is implemented before reading/editing.
 - `code_retrieve` — fetch a file's indexed symbols (with snippets), or one symbol by name.
+- `code_graph` — query the **typed code graph** around a symbol: `callers` (who calls/uses it),
+  `callees` (what it calls), `impact` (transitive callers — the **change blast radius** of editing
+  it), or `implementers` (types implementing a trait). Use it before an edit to see what depends on
+  something. (`code_neighbors` / `code_path` cover raw graph traversal.)
 
 ### From the phone — blugo **Code** tab
 
