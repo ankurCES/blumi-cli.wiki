@@ -165,9 +165,9 @@ to parse with **tree-sitter** instead — declarations gain a scope-qualified na
 and references resolve into **typed edges** (`call` / `type` / `implements` / `contains`, marked
 *resolved* when unambiguous). That makes `code_graph impact <symbol>` a precise **change blast
 radius**, and (when `knowledge.graph.rpl_impact` is on) feeds the [RPL](RPL-Judgement) blast radius so
-editing a heavily-referenced file faces tighter review. Currently **Rust**; more languages are rolling
-out. The default build stays native-lite (regex symbols, no C grammars); `code_graph` still works over
-the lite edges, just less precisely.
+editing a heavily-referenced file faces tighter review. Languages: **Rust, Python, Go, JavaScript,
+TypeScript**. The default build stays native-lite (regex symbols, no C grammars); `code_graph` still
+works over the lite edges, just less precisely.
 
 ### CLI — `blumi knowledge`
 
@@ -177,7 +177,14 @@ blumi knowledge search "where is auth handled"
 blumi knowledge status                     # files · symbols · vectors
 blumi knowledge list                       # indexed sources
 blumi knowledge remove <source>            # drop an indexed source
+blumi knowledge impact <symbol>            # transitive callers — the change blast radius
+blumi knowledge callers <symbol>           # who calls/uses it (callees = what it calls)
+blumi knowledge implementers <trait>       # types implementing a trait
 ```
+
+The same code-graph queries are also one tap away in the **TUI** (`/knowledge` lists the
+most-connected "hot-spot" symbols), the **gateway** (`POST /api/knowledge/graph`), and **blugo**
+(each Code-tab search result has an **Impact** action showing its change blast radius).
 
 ### From chat — agent tools
 
