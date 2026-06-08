@@ -50,16 +50,20 @@ into durable improvements — wired into the failure taxonomy and the
   the tool's hint, narrow-the-query, or escalate. Only **idempotent** (read-only) tools auto-retry;
   mutating tools (Bash, FileWrite, …) escalate rather than blind-retry. It composes with the
   doom-loop guard, and each attempt emits an observability trace (`⚕ self-heal …` inline in the TUI).
-- **Learns from failures.** A successful recovery is stored as a **failure→fix episode** in the
-  `agent` memory namespace, so it **diffuses across the [grid](Grid)**; a similar future failure
-  **recalls the known fix** and injects it as trailing guidance. Paths/secrets are redacted first.
+- **Learns from failures — only verified ones.** A guided recovery is stored as a **pending
+  failure→fix hypothesis** and **promoted** to a real `agent`-namespace episode only once the same tool
+  is observed to succeed on a later step (see *Confirmed* below). Promoted fixes **diffuse across the
+  [grid](Grid)**, and a similar future failure **recalls the known fix** as trailing guidance.
+  Paths/secrets are redacted first; un-promoted guesses are reaped by the sweep, never recalled.
 - **Evolves.** Recurring failure clusters are mined (on the gateway sweep) into **auto-written
   recovery skills** (low-risk, with a notice — via the same `manage_skill` actuator above); anything
   risky — config / providers / secrets / deletes — raises an **approval** instead. The audit trail is
   kept as `evolution` memories.
-- **Confirmed.** With `heal.verify` on, a recovery is marked *verified* only when the retried tool
-  actually **succeeds on a later step** (ground truth, not just "a fix was suggested"), and the fix
-  that worked has its utility reinforced.
+- **Confirmed (the credit-assignment keystone).** With `heal.verify` (**now on by default**), a
+  recovery is **promoted from pending to a recallable fix** only when the retried tool actually
+  **succeeds on a later step** — ground truth, not just "a fix was suggested" — with provenance. So the
+  agent can tell a fix that *worked* from one that didn't, and only proven fixes are ever recalled,
+  mined into skills, or diffused.
 
 **Configure it** (`~/.blumi/settings.json`; defaults shown):
 
@@ -67,7 +71,7 @@ into durable improvements — wired into the failure taxonomy and the
 "heal": {
   "enabled": true,
   "recovery_budget": 2,
-  "verify": false,
+  "verify": true,
   "learn": true,
   "evolve": "auto",
   "redact_paths": true
@@ -82,6 +86,51 @@ into durable improvements — wired into the failure taxonomy and the
 
 **See it:** the TUI **`/heal`** overlay (recovery / evolution / proposal counts + recent items), the
 inline `⚕ self-heal` traces, the blugo **Heal** tab, or `GET /api/heal` on the gateway.
+
+## RPL-Judgement
+
+An **opt-in**, adversarial, *regret-minimizing* reasoning loop that wraps the agent's tool calls —
+"**Raskolnikov's Psychological Loop**". A standard agent maximizes success; an RPL agent **minimizes
+regret**: it debates a risky plan with an internal prosecutor *before* anything touches the live
+system. **Off by default** (`rpl.enabled`); it trades extra LLM calls for far fewer catastrophic
+actions, so turn it on for high-stakes work.
+
+When enabled, before a materialized tool batch executes, blumi runs five phases:
+
+1. **The Hypothesis (blast radius).** Map what the batch would touch — files written, commands,
+   network egress, VCS mutations, whether it's destructive / reversible — into a 0–100 **severity**.
+   Read-only / low-blast batches **skip the loop entirely** (the cheap path), so cost stays bounded.
+2. **The Fever Dream (simulation).** For a batch over `blast_threshold`, predict the worst-case
+   outcome + a paranoia score. *(MVP: a dry prediction; real sandboxed branch execution in throwaway
+   git worktrees is a planned follow-up.)*
+3. **The Porfiry Node (adversarial judge).** The plan goes to an adversarial **"Porfiry"** LLM judge
+   whose only job is to find the flaw — the ignored edge case, the un-re-read state, the irreversible
+   step. It must **approve**, or the plan is **bounced** (the flaw is injected as guidance and the
+   model re-plans), bounded by `max_defend_rounds` before proceeding under caution. A flaky /
+   unreachable judge **fails open**, so it never deadlocks the agent.
+4. **The Strike (actuation).** The surviving plan flows through the normal typed tool pipeline,
+   unchanged — same permission engine, same approvals.
+5. **The Confession (regret → memory).** After execution, blumi compares the predicted risk to the
+   actual outcome and writes the **Error Delta** ("regret") back to memory as an `rpl_delta` episode —
+   feeding [value-based memory fitness](Memory-and-Knowledge#learning-from-outcomes-v050) and priming
+   future blast-radius judgments. It evolves from the consequence.
+
+**Configure it** (`~/.blumi/settings.json`; defaults shown — `enabled` is `false`):
+
+```json
+"rpl": {
+  "enabled": false,
+  "blast_threshold": 40,      // 0–100 severity a mutating batch must hit to be reviewed
+  "branches": 3,              // simulated branches per review (1–5)
+  "max_defend_rounds": 2,     // Porfiry reject → re-plan rounds before proceeding
+  "judge_model": "",          // empty = reuse the main model
+  "sandbox": "dry"            // dry (predict) | worktree (real sandboxed sim — planned)
+}
+```
+
+> RPL **composes with** — it doesn't replace — your [permissions](Configuration) and `pre_tool_use`
+> [hooks](#lifecycle-hooks): those still gate the Strike. RPL adds an *upstream* adversarial review so
+> a risky plan is caught and re-thought before it ever reaches them.
 
 ## Cost-aware routing
 

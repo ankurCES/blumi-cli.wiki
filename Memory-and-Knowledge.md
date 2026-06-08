@@ -16,7 +16,7 @@ native code knowledge base — plus how to configure, drive, and test each.
 |---|---|---|
 | **Durable execution** | Checkpoints each tool step; resumes mid-turn after a crash/restart | automatic |
 | **Semantic memory (RAG)** | Recalls relevant memories each turn (vectors, FTS5 fallback) | automatic + `memory` tool |
-| **SEDM governance** | Dedup on write, utility scoring, consolidation/eviction | automatic |
+| **SEDM governance** | Dedup on write, value-based fitness, consolidation/eviction, probationary learning | automatic |
 | **Cross-peer diffusion** | Spreads worth-sharing memories across the grid | automatic (grid + `diffuse`) |
 | **Code knowledge base** | Index a repo; hybrid vector/FTS5 code search | `blumi knowledge`, `code_search`/`code_retrieve`, blugo **Code** tab |
 | **[GPU acceleration](#gpu-acceleration)** | Runs the bundled embedder on Apple CoreML / NVIDIA CUDA when present | automatic · `blumi accel doctor` · `/accel` |
@@ -106,6 +106,28 @@ Memory that only grows becomes noise. blumi applies the governance from the
   (`POST /api/grid/memory`, authenticated by the shared grid secret). Each receiver re-admits the
   memory through *its own* dedup gate and tags it with the origin node, so memories **never loop**
   (A→B→A). What one machine learns, the others pick up. Your `user` namespace **never leaves the node**.
+
+### Learning from outcomes (v0.5.0)
+
+Beyond dedup + utility, memory now learns from what actually **works** — outcome, not just retrieval:
+
+- **Probationary failure→fix.** A guided recovery is stored as a *pending hypothesis* — physically
+  present but invisible to recall/mining/diffusion — and only **promoted** to a real fix once the same
+  tool is observed to succeed on a later step (cross-step verify, **on by default**), with provenance.
+  Unverified guesses never get recalled as "fixes"; un-promoted hypotheses are reaped by the sweep.
+- **Value-based fitness.** Each memory carries a learned **`value`** *distinct* from retrieval
+  `utility`: rewarded when it was in context for a **productive** step, decayed on failures, and bumped
+  when a peer independently holds it (cross-node **consensus**). **Eviction drops the lowest-`value`
+  memory first** — so genuinely-useful memories survive, not merely frequently-retrieved ones. (With
+  [RPL-Judgement](Self-Management#rpl-judgement) on, its "regret" Error-Delta feeds this same signal.)
+- **Structure-aware recall.** Recall re-ranks a wider candidate pool by memory-graph **degree**
+  (hub-suppression — generic "matches-everything" notes stop dominating) and is seeded from the last
+  couple of user turns, not just the latest line.
+- **Conflict groundwork.** Reversible **supersede** + conflict detection are in place to resolve
+  contradictions (mutually-exclusive / temporal / granularity); diffusion now shares the
+  highest-**value** memories first.
+- **Curation everywhere.** The sweep below now runs for standalone `blumi run` / `blumi tui` too (not
+  only the gateway), so memory is curated and the recall graph is built on every install.
 
 Diffusion needs the [grid](Grid) enabled on the participating nodes and `memory.diffuse = true`
 (default). The sweep runs every `memory.sweep_secs` (default 60s), so a new shareable memory appears
@@ -224,7 +246,7 @@ In `~/.blumi/settings.json` (every field shown is the default — omit to keep i
   "heal": {
     "enabled": true,
     "recovery_budget": 2,
-    "verify": false,
+    "verify": true,
     "learn": true,
     "evolve": "auto",
     "redact_paths": true
