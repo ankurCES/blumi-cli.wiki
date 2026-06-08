@@ -1,9 +1,32 @@
 # Self-Management
 
-blumi can evolve itself: author its own skills, edit its own config (validated), and reload in
-place to apply both — no restart, conversation preserved. These are agent **tools** the model
-calls during a turn; just ask it in chat ("add a skill for …", "set llm.temperature to 0.3 and
-reload").
+**Self-management** is the set of capabilities that let **blumi** — a local-first, provider-agnostic
+AI coding agent that runs as one Rust binary on your own machines — modify and recover itself at
+runtime. blumi can author its own skills, edit its own config (validated), reload in place, recover
+from crashes, learn from failures, and run an adversarial safety review before risky actions. This
+page documents every self-management tool and subsystem, with the exact `~/.blumi/settings.json`
+keys that control each one.
+
+**TL;DR / Key facts:**
+
+- blumi self-edits via three agent **tools** the model calls in a turn: `self_config` (edit
+  settings), `manage_skill` (author skills), and `reload_self` (apply both in place).
+- A `reload_self` re-reads config and re-scans skills **without losing the conversation** (messages,
+  todos, and token counts are preserved); no process restart is needed.
+- The always-on gateway auto-restarts on crash via launchd `KeepAlive` (macOS) or systemd
+  `Restart=always` (Linux) — crash recovery is free.
+- **Self-healing** classifies failed tool results and applies budgeted, targeted recovery; only
+  *verified* fixes (the tool later succeeds) are learned, mined into skills, and diffused across the grid.
+- **RPL (Raskolnikov's Psychological Loop)** is an opt-in, regret-minimizing adversarial review that
+  judges a risky plan before it executes — off by default (`rpl.enabled`).
+- **Cost-aware routing**, **always-on discovery**, **lifecycle hooks**, and **completion
+  notifications** are all individually configurable and off by default unless noted.
+- Process-level settings (bind host/port, gateway password, grid identity) are read once at startup
+  and require a **restart**, not just a reload.
+
+You drive all of this from chat — just ask blumi in plain language ("add a skill for …", "set
+llm.temperature to 0.3 and reload"). These are agent **tools** the model calls during a turn; no
+restart, conversation preserved.
 
 > **Status:** the self-management *tools* below are live. Triggering them directly from the
 > **phone app** (buttons for reload / restart / edit config / build skills) and a
@@ -296,3 +319,37 @@ cover the interactive turn *you* started in that client):
 - Skill names are slug-jailed (no path traversal).
 - These tools are powerful; under non-YOLO sessions, mutating actions still surface an approval
   card. Keep destructive operations behind "ask" in your [permissions](Configuration).
+
+## FAQ
+
+### Can blumi edit its own configuration?
+Yes. The `self_config` tool reads and writes `~/.blumi/settings.json` by dotted key (and can add
+personas). Every change is **validated** — it must deserialize as a valid config — before an atomic
+write, so a bad edit is rejected rather than corrupting your config. Just ask blumi in chat, e.g.
+"set llm.temperature to 0.3".
+
+### Does reloading blumi lose my conversation?
+No. `reload_self` re-reads `settings.json`, re-scans skills, and rebuilds the session **seeded from
+the current conversation** — messages, todos, and token counts are all preserved. It applies
+`self_config` and `manage_skill` changes in place with no process restart.
+
+### What changes require a restart instead of a reload?
+Process-level settings read once at startup: the bind host/port, the gateway password, and the grid
+identity (`grid_id`). Changing those needs a full **restart**, not just a `reload_self`.
+
+### Is blumi's self-healing safe — can I turn it off?
+Yes to both. Self-healing only auto-retries **idempotent (read-only)** tools; mutating tools (Bash,
+FileWrite, …) escalate rather than blind-retry, and only *verified* fixes are ever learned or
+applied. Set `heal.enabled = false` to disable recovery entirely, or `heal.evolve = "off"` as a
+kill switch that keeps recovery and learning but never lets blumi self-modify.
+
+### How do I see what blumi has healed or discovered?
+Use the TUI overlays — **`/heal`** (recovery / evolution / proposal counts) and **`/discoveries`** —
+or hit the gateway endpoints `GET /api/heal` and `GET /api/always-on`. The blugo phone app exposes a
+**Heal** tab as well.
+
+### What is RPL (Raskolnikov's Psychological Loop)?
+RPL is an opt-in, adversarial, regret-minimizing reasoning loop that reviews a risky tool batch
+*before* it executes — mapping its blast radius and putting the plan on trial before an adversarial
+"Porfiry" judge. It's **off by default** (`rpl.enabled`); see
+[Raskolnikov's Psychological Loop](RPL-Judgement) for the full deep dive.

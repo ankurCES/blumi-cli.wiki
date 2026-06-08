@@ -1,8 +1,30 @@
 # Gateway (`blumi serve`)
 
-`blumi serve` runs blumi as an **always-on background service** so the [blugo](Mobile-App) phone
-app (and any browser) can reach the same session over your LAN — REST + SSE with token auth. It
-auto-advertises over mDNS (`_blumi._tcp`) so the app discovers it on the same Wi-Fi.
+**The blumi gateway** (`blumi serve`) is an always-on local server that lets the [blugo](Mobile-App)
+phone app and any web browser reach the same blumi coding-agent session over your home or office
+network. It speaks REST plus Server-Sent Events (SSE) with token authentication, and it advertises
+itself over mDNS (multicast DNS, service type `_blumi._tcp`) so the app finds it automatically on the
+same Wi-Fi. blumi itself is a terminal-first AI coding assistant; the gateway is how you reach that
+assistant from your phone or browser without anything leaving your LAN (local area network).
+
+## TL;DR / Key facts
+
+- **`blumi serve`** runs blumi as an always-on background service for the phone app and browser.
+- **Default port is `7777`**; bind it to your machine's LAN IP with `--host`.
+- **Discovery is automatic** over mDNS (`_blumi._tcp`) on the same Wi-Fi; no manual IP entry needed.
+- **Transport is REST + SSE** with signed bearer-token auth (7-day TTL).
+- **A non-loopback bind requires a password** — enforced by construction, hashed with argon2.
+- **Runs as a service**: a LaunchAgent on macOS (launchd) or a systemd user unit on Linux, both auto-restarting.
+- **Nothing is exposed publicly** — bind to a trusted LAN interface; never port-forward to the internet.
+- **`blumi gateway`** is a *separate* command that runs blumi as a chat bot on Telegram / Discord / Slack / WhatsApp.
+
+## What is the gateway?
+
+**The blumi gateway is a local HTTP server you run on your development machine** so other devices on
+your network can drive the same blumi session. The gateway is what the [blugo](Mobile-App) phone app
+talks to, and it serves a browser UI as well — both reach the identical session that's live in your
+terminal. It runs as an always-on background service, advertises itself over mDNS for zero-config
+discovery, and authenticates every client with a token.
 
 ## Commands
 
@@ -16,7 +38,10 @@ blumi serve stop        # stop it
 blumi serve status      # is it running? URL + pid
 ```
 
-## Setup (5 minutes)
+## How do I run blumi as a service? (setup in 5 minutes)
+
+Run `blumi serve install` to register blumi as an auto-starting background service bound to your LAN
+IP and a port. The full setup is five steps:
 
 1. **Find your LAN IP** (the address phones can reach):
    - macOS: `ipconfig getifaddr en0`
@@ -46,7 +71,11 @@ blumi serve status      # is it running? URL + pid
 5. **Connect the app** → [Mobile App](Mobile-App). blugo will list this gateway under "on your
    network"; tap it and enter the password.
 
-## Security
+## Is it secure? Does anything leave my network?
+
+**Nothing leaves your network — the gateway is a LAN-only server with mandatory password auth on any
+non-loopback bind.** All traffic stays between your machine and the devices on your Wi-Fi, secrets are
+never advertised over mDNS, and you should never port-forward the gateway to the public internet.
 
 - A non-loopback bind **requires a password** (enforced by construction). `pair` hashes it
   (argon2) into `settings.json`; the raw password is never stored.
@@ -98,5 +127,35 @@ blumi gateway status     # service state + configured transports
 > ~/.blumi/gateway.log` to spot a stray bot — instead of silently double-replying. After a
 > `curl … install.sh` upgrade, `blumi gateway start` (or
 > `launchctl kickstart -k gui/$(id -u)/com.blumi.gateway`) restarts the service on the new binary.
+
+## FAQ
+
+### What is the difference between `blumi serve` and `blumi gateway`?
+`blumi serve` is the LAN server for the [blugo](Mobile-App) phone app and the browser UI (REST + SSE
+with token auth). `blumi gateway` is a separate command that runs blumi as a chat bot on Telegram,
+Discord, Slack, and WhatsApp. They share the same service lifecycle (`install` / `start` / `stop` /
+`status`) but serve different clients and use different service names (`com.blumi.serve` vs
+`com.blumi.gateway`).
+
+### What port does the blumi gateway use?
+The default port is **`7777`**. Set a different port with `--port`, and bind to your machine's LAN IP
+with `--host` (for example `blumi serve install --host 10.0.0.61 --port 7777`).
+
+### How does the phone app discover the gateway?
+The gateway advertises itself over **mDNS** (multicast DNS) under the service type `_blumi._tcp`, so
+the blugo app lists it automatically when both devices are on the same Wi-Fi. The mDNS beacon carries
+only host, port, name, version, and whether auth is required — never a secret. If discovery fails, you
+can add the gateway manually by IP.
+
+### Does the gateway require a password?
+Yes for any non-loopback bind. Binding to a LAN address **requires a password by construction**; run
+`blumi serve pair` to set one. blumi hashes the password with argon2 into `settings.json` and never
+stores the raw value. Clients log in once at `/api/login` and reuse a signed bearer token with a 7-day
+time-to-live (TTL).
+
+### Does it auto-start and survive a reboot?
+Yes. `blumi serve install` registers a LaunchAgent on macOS (`RunAtLoad` + `KeepAlive`) or a systemd
+user unit on Linux (`Restart=always`), so the gateway restarts on crash and at login. On Linux, run
+`loginctl enable-linger $USER` to have it start before you log in.
 
 See also: [Grid (distributed)](Grid) to link several gateways, and [Troubleshooting](Troubleshooting).

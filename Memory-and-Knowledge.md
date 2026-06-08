@@ -1,12 +1,18 @@
 # Memory & Knowledge
 
-blumi is built for **long-running and distributed** agentic work, which needs three things most
-assistants lack: memory that survives a crash, memory that learns and travels across machines, and
-a real understanding of your codebase. blumi ships all of it **local-first** — a bundled embedding
-model means **no API key and nothing leaves your machines**.
+**Memory & Knowledge** is how blumi — a local-first, bring-your-own-key (BYOK) AI coding agent — remembers facts across sessions, survives crashes mid-task, learns which memories actually work, shares knowledge across machines, and understands your codebase. It needs three things most assistants lack: memory that survives a crash, memory that learns and travels across machines, and a real understanding of your code. blumi ships all of it **local-first** — a bundled embedding model means **no API key for memory or code search, and nothing leaves your machines**.
 
-This page covers durable execution, semantic long-term memory, SEDM cross-peer diffusion, and the
-native code knowledge base — plus how to configure, drive, and test each.
+This page covers durable execution, semantic long-term memory (RAG), SEDM cross-peer diffusion, and the native code knowledge base — plus how to configure, drive, and test each.
+
+**TL;DR — Memory & Knowledge key facts**
+
+- **Local-first by default.** Memory and code search run on a bundled on-device embedding model (`bge-small-en-v1.5`), so they need **no API key** and **send nothing to the cloud**.
+- **Semantic long-term memory (RAG).** Each turn, blumi recalls the most relevant past memories and injects them as background context; **RAG** = retrieval-augmented generation.
+- **Durable execution.** Every tool step is checkpointed to SQLite, so a crash or restart resumes mid-turn instead of replaying the whole turn.
+- **SEDM governance.** **SEDM** = self-evolving distributed memory: dedup on write, value-based fitness, consolidation/eviction, and probationary failure→fix learning keep memory useful, not just large.
+- **Cross-peer diffusion.** High-value, non-private memories spread across the [grid](Grid) so what one machine learns, the others pick up — your `user` (private) namespace never leaves the node.
+- **Native code knowledge base.** Index any repo and search it by meaning or keyword (hybrid vector + FTS5) from the CLI, agent tools, or the blugo **Code** tab.
+- **Graceful offline fallback.** If embeddings are off or the network is unreachable, memory and knowledge fall back to FTS5 keyword search — they keep working.
 
 ---
 
@@ -28,11 +34,11 @@ node can't reach the network, memory/knowledge transparently fall back to keywor
 
 ---
 
-## Durable execution
+## How does durable execution survive a crash?
 
-Every tool step within a turn is checkpointed to SQLite (`checkpoints` table in `blumi.db`). If the
-process crashes or the gateway is restarted mid-turn, the next run **resumes from the last completed
-step** instead of replaying the whole turn — the backbone for long autonomous runs (`blumi loop`,
+Durable execution means a crashed or restarted run **resumes mid-turn instead of replaying the whole turn**. Every tool step within a turn is checkpointed to SQLite (`checkpoints` table in `blumi.db`). If the
+process crashes or the gateway is restarted mid-turn, the next run resumes from the last completed
+step — the backbone for long autonomous runs (`blumi loop`,
 grid-dispatched work). Resume is at-least-once: idempotent tools + the doom-loop guard keep it safe.
 
 Nothing to configure. To see it: start a multi-step task, restart the gateway
@@ -41,11 +47,10 @@ left off.
 
 ---
 
-## Semantic long-term memory (RAG)
+## How does blumi's semantic long-term memory (RAG) work?
 
-A vector store (`memories` + `memory_vectors` + `memories_fts` in `blumi.db`) lets blumi recall
-knowledge across sessions. Each turn, blumi embeds your latest message, finds the most relevant
-memories, and injects them as **background context** — appended as a trailing user message so the
+blumi's long-term memory uses retrieval-augmented generation (RAG): each turn it embeds your latest message, finds the most relevant past memories, and injects them as context. A vector store (`memories` + `memory_vectors` + `memories_fts` in `blumi.db`) lets blumi recall
+knowledge across sessions. The recalled memories are added as **background context** — appended as a trailing user message so the
 **cached system prompt stays byte-identical** (prompt caching keeps working). With embeddings off, it
 degrades to FTS5 keyword recall.
 
@@ -90,9 +95,9 @@ Editing or pinning a `user`-namespace entry stays **local** — it never changes
 
 ---
 
-## SEDM — self-evolving, distributed memory
+## What is SEDM (self-evolving distributed memory)?
 
-Memory that only grows becomes noise. blumi applies the governance from the
+SEDM (self-evolving distributed memory) is the governance layer that keeps blumi's memory useful instead of just large. Memory that only grows becomes noise, so blumi applies the governance from the
 [SEDM paper](https://arxiv.org/abs/2509.09498):
 
 - **Write-admission (dedup).** Before inserting, blumi checks the closest existing memory; if it's a
@@ -145,9 +150,9 @@ sender's node name.
 
 ---
 
-## Native code knowledge base
+## How does blumi search my codebase?
 
-Index a repo into a sibling `~/.blumi/knowledge.db` and search it by **meaning or keyword** (hybrid:
+blumi's native code knowledge base indexes a repo into a sibling `~/.blumi/knowledge.db` and searches it by **meaning or keyword** (hybrid:
 FTS5 first for exact/symbol precision, vector fill for semantic recall). Indexing is **gitignore-aware
 and diff-aware** — re-running only touches changed files (by SHA). Symbol extraction is lightweight
 (per-language, no external grammars), and asset/binary files (svg, images, lockfiles…) are skipped.
@@ -180,9 +185,8 @@ list/remove sources, and search code with file:line + snippet result cards.
 
 ## GPU acceleration
 
-All in-process numeric work is the **bundled embedder** (the ONNX `bge-small-en-v1.5` model behind
-memory and code search) — blumi never runs an LLM in-process. blumi runs that embedder on the GPU
-when one is detected and falls back to CPU otherwise. `blumi accel doctor` prints exactly what's
+**Does blumi use the GPU?** Yes — blumi runs its bundled embedder on the GPU when one is detected and falls back to CPU otherwise, and no LLM ever runs in-process. All in-process numeric work is the **bundled embedder** (the ONNX `bge-small-en-v1.5` model behind
+memory and code search). `blumi accel doctor` prints exactly what's
 detected and how to wire more.
 
 | Accelerator | How | Notes |
@@ -282,5 +286,35 @@ ONNX runtime for a leaner artifact.
 - **Diffusion didn't reach a peer.** Both nodes must run a build with `/api/grid/memory`, share the
   grid secret, and have the [grid](Grid) up; the memory must be in a **non-`user`** namespace; allow
   one sweep (~`sweep_secs`). The `user` namespace never diffuses by design.
+
+---
+
+## FAQ
+
+### Does blumi need an API key for memory or code search?
+
+No. blumi's memory and code knowledge base run on a **bundled, on-device embedding model** (`bge-small-en-v1.5`), so they need no API key. You only bring your own key (BYOK) for the LLM that drives the agent and, optionally, for [voice](Voice) — memory and search work without one.
+
+### Is my memory sent to the cloud?
+
+No — memory is **local-first** and stored in SQLite (`~/.blumi/blumi.db`). The bundled embedder runs on your machine, so nothing leaves it for memory or code search. With [cross-peer diffusion](#what-is-sedm-self-evolving-distributed-memory) on, high-value memories spread only to *your own* [grid](Grid) peers over an authenticated channel — never to a third party — and your private `user` namespace never leaves the originating node at all.
+
+### How is blumi's memory different from a vector database?
+
+A plain vector database only stores and retrieves embeddings; blumi adds **SEDM governance** on top. blumi dedups on write (merging near-duplicates instead of piling up), scores each memory by retrieval `utility` *and* a learned `value`, consolidates and evicts the weakest entries, learns verified failure→fix episodes, and diffuses worthwhile memories across machines. Memory that only grows becomes noise — SEDM keeps it useful.
+
+### How does blumi survive a crash mid-task?
+
+Through **durable execution**: every tool step is checkpointed to SQLite, so a crashed or restarted run resumes from the last completed step instead of replaying the whole turn. This is the backbone for long autonomous runs like `blumi loop` and grid-dispatched work.
+
+### How does blumi learn which memories actually work?
+
+blumi learns from **outcomes, not just retrieval** (v0.5.0). A guided recovery is stored as a probationary *pending hypothesis* and only promoted to a real fix once the same tool later succeeds (cross-step verify). Each memory also carries a learned **`value`** — rewarded when it helped a productive step, decayed on failures, and bumped when a peer independently holds it — and **eviction drops the lowest-`value` memory first**, so genuinely useful memories survive.
+
+### Can blumi work fully offline?
+
+Yes. After the one-time ~130 MB model download into `~/.blumi/models`, memory and code search run **fully offline**. If a node can't reach the network — or if you set `embeddings.enabled = false` — memory and knowledge transparently fall back to FTS5 keyword search and keep working.
+
+---
 
 See also: [Grid (distributed)](Grid) · [Configuration](Configuration) · [Troubleshooting](Troubleshooting).

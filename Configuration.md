@@ -1,16 +1,29 @@
 # Configuration
 
-Everything blumi does is driven by one JSON file — **`~/.blumi/settings.json`**. This page is the
-complete reference: every section, its fields, its defaults, and copy-pasteable examples. **All
-sections are optional** — blumi ships with sensible defaults, so an empty file is valid and a one-line
-provider key is usually all you need to start.
+**blumi** (a single-binary coding agent for macOS and Linux) is configured by one JSON file:
+**`~/.blumi/settings.json`**. Everything blumi does — provider, model, permissions, memory, the
+gateway, the grid — is driven from that file, and **every section is optional** because blumi ships
+with sensible defaults. An empty file is valid, and for most people a single provider key (set via
+`blumi login`) is all that's needed to start. This page is the complete reference: every section,
+its fields, its defaults, and copy-pasteable examples.
+
+## TL;DR / Key facts
+
+- **Where config lives:** `~/.blumi/settings.json` (global). Per-project overrides go in `./.blumi/settings.json`.
+- **File format:** plain JSON, written with file mode `0600`; it holds secrets, so **never commit it**.
+- **Fastest setup:** run `blumi login` — a wizard that picks a provider, takes a key, chooses a model, and writes the right fields.
+- **Everything is optional:** blumi has built-in defaults, so an empty `settings.json` is valid.
+- **Load order (later wins):** built-in defaults → `~/.blumi/settings.json` → `./.blumi/settings.json` → `BLUMI_`-prefixed environment variables → per-invocation flags.
+- **Override per run:** flags like `--provider`, `--model`, `--persona`, and `--yolo` beat the file.
+- **Apply changes live:** ask the agent to `reload_self` (or use the web/phone "reload"); process-level settings need a restart.
 
 > The annotated JSON blocks below use `//` comments for clarity. Strip them if your editor is strict —
 > `settings.json` is plain JSON.
 
-## How config is loaded (layering)
+## How is blumi config loaded? (layering)
 
-blumi merges these in order (later wins), via [figment](https://docs.rs/figment):
+blumi merges configuration from four layers in order, where later layers win, using the
+[figment](https://docs.rs/figment) library:
 
 1. Built-in defaults
 2. **`~/.blumi/settings.json`** — global, your main file
@@ -21,7 +34,10 @@ blumi merges these in order (later wins), via [figment](https://docs.rs/figment)
 `settings.json` is written mode `0600` and holds secrets — **never commit it** (the repo's `.blumi/`
 is gitignored). Per-invocation flags (`--provider`, `--model`, `--persona`, `--yolo`) beat all of the above.
 
-## Fastest path: the login wizard
+## What is the fastest way to configure blumi? (the login wizard)
+
+The fastest way to configure blumi is the interactive login wizard, which writes `settings.json`
+for you:
 
 ```sh
 blumi login
@@ -31,7 +47,10 @@ Pick a provider, paste a key (or endpoint), choose a model — it writes the rig
 `settings.json`. Re-run any time to switch. That's all most people need; the rest of this page is for
 tuning.
 
-## Applying changes
+## How do I apply config changes?
+
+How you apply a change depends on the setting: most are hot-reloaded, but a few process-level
+settings need a restart.
 
 - **TUI / gateway session:** ask the agent to `reload_self`, or use the web/phone "reload" — it
   re-reads `settings.json` without losing the conversation.
@@ -43,10 +62,11 @@ tuning.
 
 # Providers & models
 
-## Providers & keys
+## How do I configure a provider and API key?
 
-blumi is provider-agnostic. Built-in presets exist for the common ones (so you usually set only a key),
-keyed by name in `providers`:
+blumi is provider-agnostic, so you configure a provider by adding an entry under `providers` in
+`settings.json` (or, more easily, by running `blumi login`). Built-in presets exist for the common
+providers so you usually set only a key. The presets, keyed by name in `providers`, are:
 
 | Preset name | `kind` | Notes |
 |---|---|---|
@@ -72,7 +92,10 @@ Each provider entry:
 - **`base_url`** points OpenAI-compatible clients at any endpoint (Ollama, llama.cpp, OpenRouter, …).
 - **`kind`** is only needed for a fully custom provider name; the presets above set it for you.
 
-## `llm` — the active model + turn limits
+## How do I set the model? (`llm` — the active model + turn limits)
+
+The `llm` section selects which provider and model are active and sets the per-turn limits. To
+change the model, set `llm.model` (or run `blumi login`, or pass `--model` for a single run):
 
 ```json
 "llm": {
@@ -96,7 +119,10 @@ Override per run without editing: `blumi --provider openai --model gpt-4o run "�
 
 # Agent behavior
 
-## `permissions` — what the agent may do unattended
+## How do I control what the agent may do? (`permissions`)
+
+The `permissions` section defines what the agent may do unattended, via per-tool `allow` / `deny` /
+`ask` pattern lists:
 
 ```json
 "permissions": {
@@ -112,7 +138,10 @@ Per-tool `allow` / `deny` / `ask` pattern lists. Interactive by default (mutatin
 approval card); toggle **YOLO** live with `ctrl+y` / `/yolo` / `--yolo`. For real guardrails, pair with
 [`hooks.pre_tool_use`](Self-Management#lifecycle-hooks).
 
-## `persona` + `personas` — agent style
+## How do I change the agent's style? (`persona` + `personas`)
+
+The `persona` field selects the active agent style, and `personas` defines custom ones (each can
+override the model and temperature):
 
 ```json
 "persona": "default",               // active persona (built-in or custom)
@@ -128,7 +157,10 @@ approval card); toggle **YOLO** live with `ctrl+y` / `/yolo` / `--yolo`. For rea
 
 Built-ins include `architect`, `pair`, `reviewer`, `team`. Switch with `--persona <name>` or `/persona`.
 
-## `executor` — where tools run
+## Where do the agent's tools run? (`executor`)
+
+The `executor` section chooses where tool calls execute: the local host, a Docker sandbox, or a
+remote machine over SSH:
 
 ```json
 "executor": {
@@ -141,7 +173,10 @@ Built-ins include `architect`, `pair`, `reviewer`, `team`. Switch with `--person
 
 Use `docker` (or `ssh` to a throwaway box) when you want YOLO/gateway autonomy without risking the host.
 
-## `brain` — local-LLM approval reviewer
+## How do I set up a local-LLM approval reviewer? (`brain`)
+
+The `brain` section configures a cheap local model that vets approval prompts so the flagship model
+is not interrupted:
 
 ```json
 "brain": {
@@ -154,7 +189,10 @@ Use `docker` (or `ssh` to a throwaway box) when you want YOLO/gateway autonomy w
 A cheap model that vets approval prompts so the flagship isn't interrupted — escalates to you on
 uncertainty or danger.
 
-## `router` — cost-aware model routing
+## How do I set up cost-aware model routing? (`router`)
+
+The `router` section enables cost-aware routing that, per turn, picks a light model versus the
+flagship to cut cost. It is **off by default**:
 
 ```json
 "router": {
@@ -174,7 +212,10 @@ uncertainty or danger.
 Per turn, picks light vs flagship to cut cost. **Off by default.** Empty tier `provider`/`model` reuse
 the active `llm.*`. See [Self-Management → Cost-aware routing](Self-Management#cost-aware-routing).
 
-## `heal` — self-healing & evolution
+## How does blumi self-heal? (`heal` — self-healing & evolution)
+
+The `heal` section controls self-healing: blumi auto-recovers failed tool calls, learns fixes, and
+mines recurring ones into recovery skills. It is **on by default**:
 
 ```json
 "heal": {
@@ -194,9 +235,12 @@ default.** See [Self-Management → Self-healing](Self-Management#self-healing--
 
 # Memory & knowledge
 
-These three power recall, semantic memory, and code search. **All on by default** — the bundled local
-embedder downloads a ~90 MB model on first use, then works fully offline. See
-[Memory & Knowledge](Memory-and-Knowledge).
+## How do I configure memory, embeddings, and code search?
+
+The `embeddings`, `memory`, and `knowledge` sections power recall, semantic memory, and code search,
+and **all three are on by default**. The bundled local embedder downloads a ~90 MB model on first
+use, then works fully offline (RAG, or retrieval-augmented generation, runs entirely on your machine).
+See [Memory & Knowledge](Memory-and-Knowledge).
 
 ```json
 "embeddings": {
@@ -228,7 +272,10 @@ embedder downloads a ~90 MB model on first use, then works fully offline. See
 - **Knowledge** is empty until you index a repo: `blumi knowledge ingest .` then `blumi knowledge
   status` (or `/knowledge` in the TUI). Powers `code_search` / `code_retrieve`.
 
-## `acceleration` — embedder execution provider
+## How do I set the embedder's execution provider? (`acceleration`)
+
+The `acceleration` section picks the hardware execution provider for the bundled embedder (CPU,
+Apple CoreML, or CUDA):
 
 ```json
 "acceleration": {
@@ -244,7 +291,10 @@ embedder downloads a ~90 MB model on first use, then works fully offline. See
 
 # Surfaces (web, phone, bots, grid)
 
-## `web` — the gateway / web UI auth
+## How do I set the web / gateway password? (`web`)
+
+The `web` section holds the authentication hash for the gateway and browser UI. Set it with
+`blumi serve pair --password <pw>` rather than editing the hash by hand:
 
 ```json
 "web": { "password_hash": "" }      // set via `blumi serve pair --password <pw>` (argon2; never plaintext)
@@ -253,7 +303,10 @@ embedder downloads a ~90 MB model on first use, then works fully offline. See
 A password is **required** when binding to a non-loopback address. The same server serves the browser
 UI and the [blugo](Mobile-App) phone app. See [Gateway](Gateway).
 
-## `voice` — speech-to-text + text-to-speech
+## How do I enable voice? (`voice` — speech-to-text + text-to-speech)
+
+The `voice` section configures speech-to-text (STT) and text-to-speech (TTS); it is disabled until
+you set `enabled: true` and supply a key:
 
 ```json
 "voice": {
@@ -271,7 +324,10 @@ UI and the [blugo](Mobile-App) phone app. See [Gateway](Gateway).
 
 See [Voice](Voice).
 
-## `gateway` — run blumi as a chat bot
+## How do I run blumi as a chat bot? (`gateway`)
+
+The `gateway` section configures blumi as a chat bot across Telegram, Discord, Slack, and WhatsApp,
+each keyed by its own tokens:
 
 ```json
 "gateway": {
@@ -290,7 +346,10 @@ See [Voice](Voice).
 Run one transport in the foreground (`blumi gateway telegram`) or **all configured ones as a service**
 (`blumi gateway install`). **One bot per token** — see [Gateway → Messaging-bot gateway](Gateway).
 
-## `grid` — distributed multi-node
+## How do I set up a distributed grid? (`grid`)
+
+The `grid` section forms a distributed, multi-node grid: several `blumi serve` nodes that share a
+`secret` discover each other and hand tasks to peers:
 
 ```json
 "grid": {
@@ -305,14 +364,19 @@ Run one transport in the foreground (`blumi gateway telegram`) or **all configur
 Several `blumi serve` nodes sharing a `secret` form a grid that hands tasks to peers. The secret is
 **never** advertised (only a non-sensitive digest). See [Grid](Grid).
 
-## `remote` + `workspaces`
+## How do I attach remote instances and workspaces? (`remote` + `workspaces`)
+
+The `remote` section lists remote blumi instances the TUI (terminal UI) can attach to as tabs, and
+`workspaces` lists directories scanned for sibling git repos in the TUI sidebar:
 
 ```json
 "remote": { "instances": [] },      // remote blumi instances the TUI can attach to as tabs
 "workspaces": { "roots": ["~/code"] } // dirs scanned for sibling git repos in the TUI sidebar
 ```
 
-## `git` — commit identity
+## How do I set the commit identity? (`git`)
+
+The `git` section sets the author identity stamped on commits the agent makes:
 
 ```json
 "git": { "author_name": "Blumi", "author_email": "you@example.com" }
@@ -325,7 +389,10 @@ the override.
 
 # Autonomy & notifications
 
-## `always_on` — proactive discovery
+## How do I enable proactive discovery? (`always_on`)
+
+The `always_on` section lets the gateway run a **read-only** discovery pass when idle and propose
+tasks plus a report. It is **off by default**:
 
 ```json
 "always_on": {
@@ -342,7 +409,10 @@ the override.
 When idle, the gateway runs a **read-only** discovery pass and proposes tasks + a report. **Off by
 default.** See [Self-Management → Always-on discovery](Self-Management#always-on-discovery).
 
-## `notify` — completion notifications
+## How do I get completion notifications? (`notify`)
+
+The `notify` section pings you when `blumi loop` or a discovery pass finishes, via desktop, a chat
+bot, or browser Web Push. It is **off by default**:
 
 ```json
 "notify": {
@@ -357,8 +427,10 @@ default.** See [Self-Management → Always-on discovery](Self-Management#always-
 Pings you when `blumi loop` / discovery finishes. **Off by default.** See
 [Self-Management → Completion notifications](Self-Management#completion-notifications).
 
-## Push notifications (FCM)
+## How do I enable phone push notifications? (FCM)
 
+Phone push uses Firebase Cloud Messaging (FCM) and is the one notification path that is **not** a
+`settings.json` setting.
 The [blugo](Mobile-App#dispatch--chat-each-node-get-a-push-back) phone app's **Dispatch** feature
 gets a push when a node finishes a turn. This is **not** a config-file setting — it's enabled by
 **file presence alone**, so it's zero-config and independent of the `notify` block above (it never
@@ -383,7 +455,10 @@ chmod 600 ~/.blumi/fcm-service-account.json
 > Optional override: set `notify.fcm.service_account_path` (and `notify.fcm.project_id`) if you keep
 > the file somewhere other than `~/.blumi/fcm-service-account.json`. Push is **Android-only** today.
 
-## `hooks` — lifecycle hooks
+## How do I add lifecycle hooks? (`hooks`)
+
+The `hooks` section runs your own shell commands at lifecycle points to inject context or gate tool
+calls. It is **off by default**:
 
 ```json
 "hooks": {
@@ -403,7 +478,10 @@ chmod 600 ~/.blumi/fcm-service-account.json
 
 # Tools & integrations
 
-## `mcp_servers` — Model Context Protocol tools
+## How do I add MCP servers? (`mcp_servers`)
+
+The `mcp_servers` section registers external Model Context Protocol (MCP) servers, launched over
+stdio, whose tools then appear to the agent:
 
 ```json
 "mcp_servers": {
@@ -415,7 +493,10 @@ chmod 600 ~/.blumi/fcm-service-account.json
 External MCP servers launched over stdio; their tools appear to the agent. `{workspace}` in args is
 substituted with the project path. See `blumi mcp` and [CLI Usage](CLI-Usage).
 
-## `lsp_servers` — language servers (code intel)
+## How do I add language servers? (`lsp_servers`)
+
+The `lsp_servers` section registers language servers (LSP, the Language Server Protocol) that power
+blumi's code-intelligence tool — definitions, references, and diagnostics:
 
 ```json
 "lsp_servers": {
@@ -429,8 +510,10 @@ Power the `Lsp` code-intelligence tool (definitions, references, diagnostics).
 
 # Putting it together
 
-A realistic everyday `settings.json` — Claude for the flagship, a cheap local brain, memory on,
-notifications to Telegram:
+## What does a complete settings.json look like?
+
+Here is a realistic everyday `settings.json` — Claude for the flagship model, a cheap local brain, memory on,
+and notifications to Telegram:
 
 ```json
 {
@@ -450,15 +533,66 @@ notifications to Telegram:
 }
 ```
 
-## Auto-continue (token budget)
+## How does auto-continue work? (token budget)
 
-When a turn stops only because it hit the per-turn step cap, blumi auto-continues the same session and
+Auto-continue lets a turn keep going past the per-turn step cap, bounded by a token budget. When a
+turn stops only because it hit the per-turn step cap, blumi auto-continues the same session and
 narrates each step — bounded by **both** `llm.max_auto_continue` (default 12) **and**
 `llm.max_auto_continue_tokens` (default 400k), whichever hits first. Tune live with `/autocontinue <n>`
 (0 disables).
 
-## The memory files (`MEMORY.md` / `USER.md`)
+## What are the memory files? (`MEMORY.md` / `USER.md`)
 
-Beyond semantic memory, two markdown files in `~/.blumi/` are read as a frozen snapshot each session:
-project **`MEMORY.md`** (agent notes) and **`USER.md`** (about you). View/edit them in the TUI
-(`/memory`), the web/phone Control Center, or on disk.
+Beyond semantic memory, blumi reads two markdown files in `~/.blumi/` as a frozen snapshot each
+session: project **`MEMORY.md`** (agent notes) and **`USER.md`** (about you). View or edit them in
+the TUI (`/memory`), the web/phone Control Center, or on disk.
+
+---
+
+# FAQ
+
+### Where does blumi store its config?
+
+blumi stores its configuration in **`~/.blumi/settings.json`** (a single plain-JSON file written
+with file mode `0600`). Per-project overrides live in `./.blumi/settings.json`, and `BLUMI_`-prefixed
+environment variables override both. Other state under `~/.blumi/` includes the memory files
+`MEMORY.md` and `USER.md`, and optional credentials such as `fcm-service-account.json`.
+
+### Do I need an API key?
+
+You need an API key for hosted providers (Anthropic, OpenAI, Gemini, Azure), set most safely via
+`api_key_env` so the key stays out of the file. You do **not** need a key for a local,
+OpenAI-compatible server (such as Ollama or llama.cpp): use the `local` preset with a `base_url` and
+no key.
+
+### How do I change the model?
+
+Set `llm.model` (and `llm.provider`) in `settings.json`, or run `blumi login` to pick interactively.
+To change the model for a single run without editing the file, pass the flag:
+`blumi --provider openai --model gpt-4o run "…"`.
+
+### Can I run blumi fully offline?
+
+Yes. Point `llm` at a local, keyless provider (the `local` preset with an Ollama/llama.cpp
+`base_url`), and keep `embeddings.backend` set to `local` — the bundled ONNX embedder downloads a
+~90 MB model on first use and then works fully offline, so memory, RAG recall, and code search all
+run without a network.
+
+### How do I apply config changes without restarting?
+
+Ask the agent to `reload_self` (or click "reload" in the web/phone UI) to re-read `settings.json`
+without losing the conversation. Only process-level settings — the bind host/port, the web password,
+and the grid identity — are read once at startup and require a restart.
+
+### Is it safe to commit settings.json?
+
+No — `settings.json` holds secrets and is written mode `0600`, so you should **never commit it** (the
+repo's `.blumi/` is gitignored). Keep secrets in your global `~/.blumi/settings.json` (or in
+environment variables via `api_key_env`) and reserve the commit-safe `./.blumi/settings.json` for
+non-secret per-project tweaks.
+
+### How do I keep the agent from doing dangerous things?
+
+Use the `permissions` section with per-tool `deny` / `ask` pattern lists, leave `yolo` set to `false`
+(its default), and for real guardrails add a `hooks.pre_tool_use` hook that blocks a tool by exiting
+non-zero. When you do want full autonomy, pair it with a sandboxed `executor` (`docker` or `ssh`).

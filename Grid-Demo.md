@@ -1,8 +1,15 @@
 # Grid demo — "Grid Briefing"
 
-A small, genuinely useful product that shows the blumi grid working **end‑to‑end
-in real time**: you give a topic, the **fleet researches facets in parallel**,
-and the **origin machine assembles** them into one polished briefing.
+The **Grid Briefing** demo shows the **blumi grid** working end‑to‑end in real time: you give a topic, the fleet researches facets in parallel across machines, and the origin machine assembles them into one polished markdown briefing. (blumi is a local-first, provider-agnostic agentic coding companion; the grid is several machines sharing one secret that run as a single fleet.)
+
+**TL;DR:** On the origin machine, paste the test prompt with your `<TOPIC>`. blumi splits the topic into 6 facets and fires 6 parallel `delegate` sub‑agents in one batch; the local cap is 4, so the extra 2 overflow to grid peers. Each peer returns text, the origin writes `./grid-briefing.md`, and `grid_status` reports which facets ran locally vs. remotely plus grid‑wide token usage.
+
+**Key facts**
+
+- **The demo needs a live grid:** ≥1 peer online sharing the **same `grid.secret`**, and a provider configured on **every** node.
+- **The local concurrency cap is 4** parallel `delegate` sub‑agents; anything beyond that overflows to grid peers.
+- **No shared filesystem is assumed:** each peer produces *text* only, and the origin machine writes the final file.
+- **Success = `./grid-briefing.md` on the origin** with all 6 facets, plus `>1 node online` and a non‑zero remote task/token count in `grid_status`.
 
 It exercises the real mechanism:
 **parallel `delegate` sub‑agents → the local cap of 4 → overflow to grid peers →
@@ -64,3 +71,20 @@ competitive landscape, etc.
   loop in grid mode to round‑robin them across peers (note: the loop distributes
   *execution*; the briefing assembly above is the part that collects + composes
   results on the origin).
+
+## FAQ
+
+### What does the blumi Grid Briefing demo do?
+It splits a topic into 6 facets, researches them in parallel across the blumi grid, and assembles the results into a single markdown briefing (`./grid-briefing.md`) on the origin machine. It is a small end‑to‑end demo of blumi, a provider-agnostic agentic coding companion, running work across a fleet of machines.
+
+### What do I need before running the demo?
+You need a grid that's up — at least one peer online sharing the **same `grid.secret`** — and a provider configured on **every** node, because each peer runs real turns. Verify peers via blugo → Control Center → **Grid** or `GET /api/grid/metrics`.
+
+### How does work overflow onto grid peers?
+The orchestrator issues all 6 `delegate` sub‑agents in a single batch so they run concurrently. The local concurrency cap is 4, so the 2 extra delegations overflow to grid peers; each peer returns text and the origin assembles the final file.
+
+### How do I confirm the demo actually used the grid?
+Check that `./grid-briefing.md` was written on the origin with all 6 facets, and that `grid_status` (or the Grid view) shows `>1 node online` with a non‑zero remote task/token count — proof that some facets were produced by a peer and composed back on the origin.
+
+### How can I watch the grid work in real time?
+In the TUI, the right‑pane **active agents** list marks overflowed sub‑agents with `⟶ remote`, and `/grid` shows task distribution. In blugo, Control Center → **Grid** shows peers, per‑node tasks and tokens, and grid‑wide totals. In chat, just ask "grid status" and the agent calls the `grid_status` tool.

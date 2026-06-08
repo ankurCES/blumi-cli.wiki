@@ -1,9 +1,15 @@
 # FAQ
 
-Common questions about **blumi**, answered against what the code actually does — not
-aspirations. Two lenses: a **decision-maker** ("why would we use this?") and a **developer**
-("how does it actually work?"), plus the **connectivity** and **security** questions that come up
-most. Links point to the page with the details.
+**blumi** is a local-first, provider-agnostic AI coding agent: one Rust binary that runs on your own
+machines (macOS and Linux, with an Android app called blugo), talks to your choice of model with your
+own API key (BYOK — bring your own key), and keeps history and config on disk in `~/.blumi`. This
+page answers the most common questions about it — covering cost, data residency, vendor lock-in,
+extensibility, connectivity, and security — against **what the code actually does, not aspirations**.
+
+Questions are grouped into four lenses: a **decision-maker** ("why would we use this?"), a
+**developer** ("how does it actually work?"), and the **connectivity** and **security** questions
+that come up most. Each answer leads with a direct response; links point to the page with the full
+details.
 
 - [For decision-makers](#for-decision-makers)
 - [For developers](#for-developers)
@@ -13,6 +19,13 @@ most. Links point to the page with the details.
 ---
 
 ## For decision-makers
+
+### What is blumi (and what is blugo)?
+**blumi** is a local-first, provider-agnostic AI coding agent distributed as a single Rust binary for
+**macOS and Linux**. It runs the agent loop, an always-on [gateway](Gateway), a terminal UI, and a
+web UI on hardware you own. **blugo** is its companion **Android** app, which attaches to the same
+live session over your network. The project is free and **Apache-2.0** licensed, and there is no
+blumi-operated cloud in the loop.
 
 ### What problem does blumi solve that a hosted coding assistant doesn't?
 blumi is **local-first and provider-agnostic**: one Rust binary runs on *your* machines, talks to
@@ -36,6 +49,9 @@ telemetry** and a **cost-aware router** that can send cheap tasks to cheap model
 ([Configuration → `router`](Configuration#router--cost-aware-model-routing)).
 
 ### Where does our code and data go?
+Your code and data stay on your machines except for the model prompts you send to your chosen
+provider — and even those go nowhere off-machine if you run a local model. Concretely:
+
 - **Prompts/code** go *only* to the provider you configure — or **nowhere off-machine** if you use a
   local model (Ollama / llama.cpp via the OpenAI-compatible client).
 - **History, sessions, memory, embeddings** live locally in `~/.blumi` (SQLite + a local vector
@@ -72,7 +88,7 @@ bearer token per gateway** (`blumi serve pair`) — i.e. a single trust domain, 
 or a small trusted team, **not** a multi-tenant SaaS with per-user accounts/RBAC.
 
 ### How mature is it?
-It's a young, fast-moving **0.x** project (currently v0.3.0) with CI (clippy/tests/Flutter build)
+It's a young, fast-moving **0.x** project (currently v0.5.0) with CI (clippy/tests/Flutter build)
 green on `main`. Treat it as a capable self-hosted tool under active development, not a
 locked-down enterprise product. Everything in this wiki reflects shipped behavior.
 
@@ -94,7 +110,7 @@ Keys come from env vars via `api_key_env` (preferred) so they're never written i
 ### Can I run it fully offline / no cloud?
 Yes. Point `llm.provider` at a **local Ollama/llama.cpp** endpoint (`openai_compat` + `base_url`) and
 the model runs on your box. Embeddings are already local (bundled, in-process). So the whole loop —
-agent + memory/RAG — can run with **no external API calls**.
+agent + memory/RAG (retrieval-augmented generation) — can run with **no external API calls**.
 
 ### Where do tools actually run? Is it sandboxed?
 You choose, per the `executor` config (`crates/blumi-exec`):
@@ -156,6 +172,18 @@ and their fixes are stored as **episodes** in memory, and an evolution miner sur
 patterns; `/heal` shows a summary. It's pragmatic pattern-learning, not magic — see
 [Self-Management](Self-Management).
 
+### Can the agent modify itself?
+Yes, within guardrails. blumi exposes agent tools to edit its own validated config (`self_config`),
+author its own skills (`manage_skill`), and reload in place without losing the conversation
+(`reload_self`). Config writes are validated and atomic, skill names are slug-jailed, and mutating
+actions still surface an approval card outside YOLO mode. See [Self-Management](Self-Management).
+
+### Can I make the agent double-check risky actions before it runs them?
+Yes — enable **RPL (Raskolnikov's Psychological Loop)**, an opt-in adversarial review that scores a
+plan's blast radius and puts it before an adversarial "Porfiry" judge before execution. It's off by
+default (`rpl.enabled`) and meant for high-stakes or unattended runs. See
+[RPL-Judgement](RPL-Judgement).
+
 ---
 
 ## Connectivity & remote access
@@ -180,8 +208,11 @@ push notifications**. To enable push, drop a Firebase service account at
 [Configuration → Push notifications (FCM)](Configuration#push-notifications-fcm).
 
 ### So can I "get messages from anywhere"?
-Two planes, don't conflate them:
-- **Notifications** travel via Google's FCM, so a push **arrives anywhere** the phone has internet.
+Partly: notifications reach you anywhere, but reading or sending the actual message content needs a
+network route to your gateway. There are two planes — don't conflate them:
+
+- **Notifications** travel via Google's FCM (Firebase Cloud Messaging), so a push **arrives anywhere**
+  the phone has internet.
 - **The message content** (sending a dispatch, reading the reply transcript) goes over the gateway's
   REST/SSE, which needs **reachability** to the gateway. On the LAN that's automatic; off-LAN you
   need a VPN/Tailscale. So: *notified anywhere; full read/send needs a route to the gateway.*
