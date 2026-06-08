@@ -89,6 +89,9 @@ inline `⚕ self-heal` traces, the blugo **Heal** tab, or `GET /api/heal` on the
 
 ## RPL-Judgement
 
+> **Deep dive + the science of the judgement (with code references):**
+> [Raskolnikov's Psychological Loop](RPL-Judgement).
+
 An **opt-in**, adversarial, *regret-minimizing* reasoning loop that wraps the agent's tool calls —
 "**Raskolnikov's Psychological Loop**". A standard agent maximizes success; an RPL agent **minimizes
 regret**: it debates a risky plan with an internal prosecutor *before* anything touches the live

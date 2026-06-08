@@ -63,6 +63,7 @@ New here? **[Installation](Installation) → [Configuration](Configuration) → 
 | 🧠 | **[Memory & Knowledge](Memory-and-Knowledge)** | Semantic memory (RAG) + a code knowledge base |
 | 🎙️ | **[Voice](Voice)** | Speak to / hear blumi (STT + TTS) |
 | ✨ | **[Self-Management](Self-Management)** | Self-edited config/skills, routing, hooks, notifications, self-healing |
+| ⚖️ | **[RPL-Judgement](RPL-Judgement)** | Adversarial, regret-minimizing pre-execution review (Raskolnikov's Loop) |
 | 🛠️ | **[Development](Development)** | Architecture + hacking on blumi |
 | 🩹 | **[Troubleshooting](Troubleshooting)** | When something's off |
 | ❓ | **[FAQ](FAQ)** | Why blumi & how it works — for decision-makers and developers |

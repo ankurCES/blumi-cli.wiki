@@ -11,6 +11,7 @@
 - [Memory & Knowledge](Memory-and-Knowledge)
 - [Voice](Voice)
 - [Self-Management](Self-Management)
+- [RPL-Judgement](RPL-Judgement)
 - [Development](Development)
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)

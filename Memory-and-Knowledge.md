@@ -119,7 +119,7 @@ Beyond dedup + utility, memory now learns from what actually **works** — outco
   `utility`: rewarded when it was in context for a **productive** step, decayed on failures, and bumped
   when a peer independently holds it (cross-node **consensus**). **Eviction drops the lowest-`value`
   memory first** — so genuinely-useful memories survive, not merely frequently-retrieved ones. (With
-  [RPL-Judgement](Self-Management#rpl-judgement) on, its "regret" Error-Delta feeds this same signal.)
+  [RPL-Judgement](RPL-Judgement) on, its "regret" Error-Delta feeds this same signal.)
 - **Structure-aware recall.** Recall re-ranks a wider candidate pool by memory-graph **degree**
   (hub-suppression — generic "matches-everything" notes stop dominating) and is seeded from the last
   couple of user turns, not just the latest line.
