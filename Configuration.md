@@ -257,7 +257,8 @@ See [Memory & Knowledge](Memory-and-Knowledge).
   "dedup_threshold": 0.92,          // admission gate: near-duplicates are merged
   "max_per_namespace": 2000,
   "diffuse": true,                  // share non-`user` learnings across the grid
-  "sweep_secs": 60                  // governance cadence (eviction/consolidation)
+  "sweep_secs": 60,                 // governance cadence (eviction/consolidation)
+  "resolve_conflicts": false        // opt-in: LLM supersedes contradictory memories in the sweep
 },
 "knowledge": {
   "enabled": true,
