@@ -128,9 +128,14 @@ Beyond dedup + utility, memory now learns from what actually **works** — outco
 - **Structure-aware recall.** Recall re-ranks a wider candidate pool by memory-graph **degree**
   (hub-suppression — generic "matches-everything" notes stop dominating) and is seeded from the last
   couple of user turns, not just the latest line.
-- **Conflict groundwork.** Reversible **supersede** + conflict detection are in place to resolve
-  contradictions (mutually-exclusive / temporal / granularity); diffusion now shares the
+- **Conflict resolution.** Reversible **supersede** + conflict detection settle contradictions: with
+  `memory.resolve_conflicts` on, the sweep asks the LLM to classify same-topic pairs and supersedes the
+  outdated side (conservative — ambiguous pairs are left untouched). Diffusion shares the
   highest-**value** memories first.
+- **Retrospection (daily).** A differential replay of session transcripts (`memory.retrospect`, on by
+  default) consolidates each session's *new* messages — read from a watermark, never the whole history —
+  into durable learnings once per `memory.retrospect_hours` (default 24). So memory gets steadily more
+  solid without re-iterating the chat each turn.
 - **Curation everywhere.** The sweep below now runs for standalone `blumi run` / `blumi tui` too (not
   only the gateway), so memory is curated and the recall graph is built on every install.
 

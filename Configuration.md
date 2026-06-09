@@ -258,7 +258,9 @@ See [Memory & Knowledge](Memory-and-Knowledge).
   "max_per_namespace": 2000,
   "diffuse": true,                  // share non-`user` learnings across the grid
   "sweep_secs": 60,                 // governance cadence (eviction/consolidation)
-  "resolve_conflicts": false        // opt-in: LLM supersedes contradictory memories in the sweep
+  "resolve_conflicts": false,       // opt-in: LLM supersedes contradictory memories in the sweep
+  "retrospect": true,               // daily: replay each session's new transcript → consolidate learnings
+  "retrospect_hours": 24            // min hours between retrospection passes
 },
 "knowledge": {
   "enabled": true,
