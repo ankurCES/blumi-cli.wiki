@@ -135,7 +135,9 @@ Beyond dedup + utility, memory now learns from what actually **works** — outco
 - **Retrospection (daily).** A differential replay of session transcripts (`memory.retrospect`, on by
   default) consolidates each session's *new* messages — read from a watermark, never the whole history —
   into durable learnings once per `memory.retrospect_hours` (default 24). So memory gets steadily more
-  solid without re-iterating the chat each turn.
+  solid without re-iterating the chat each turn. Learnings are stored in the `agent` namespace, so they
+  **diffuse across the grid** like any other shared memory (the private `user` namespace never leaves the
+  node).
 - **Curation everywhere.** The sweep below now runs for standalone `blumi run` / `blumi tui` too (not
   only the gateway), so memory is curated and the recall graph is built on every install.
 
